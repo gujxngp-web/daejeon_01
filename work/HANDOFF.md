@@ -21,12 +21,12 @@
 | 11/18 | 지원서류 정리, 광고 성과·시청 유지 예시 데이터 작성, `mvp_v5`→`mvp_v6` 화면 제작, 테스트·자동화 점검 문서 작성, 화면틀 자동화(`build.py`), 첫 3초 후킹 조사 |
 | 11/18 | GitHub 저장소(`daejeon_01`) 연결, 보안 점검, `CLAUDE.md`·`.gitignore` 작성, 안전한 파일만 `work/apr/`로 복사 |
 
-| 11/18 | 메디큐브 미국·유럽 퍼소나·고객여정 분석용 워크플로우와 마스터프롬프트 작성 (`work/medicube_persona/master_prompt.md`) |
-| 11/18 | 메디큐브 Phase 0~3 진행: 브리프, 공개 2차 자료 VOC 코딩(근거 단위 33개), 세분화 축, 가설 퍼소나 5개 (`work/medicube_persona/01_브리프_VOC_퍼소나가설.md`). 다음: 딥다이브 대상 확정(제안 P1·P3·P2, 선택 P4) |
-| 11/18 | P1·P3·P2·P4 프로파일링(미국·유럽 비교) + 5-Whys + 6단계 CJM (`work/medicube_persona/02_퍼소나_프로파일링_딥다이브.md`). 모두 가설, 리뷰 원문 보강 필요 |
-| 11/18 | `work/apr/메디큐브_미국유럽_리뷰분석_퍼소나_고객여정_자료.md`(SRC-13) 반영해 고객여정지도 v2 작성 (`work/medicube_persona/03_고객여정지도_v2.md`). 확인됨: Sephora US 미입점, 모공패드 채널별 구성 다름, P2는 하위 유형 2개로 유지. 8종 세트 실판매가는 약 $237~241(FastMoss)로 수정 |
-| 11/18 | 사용자가 고친 SRC-13 반영해 v2 재수정(모공패드 실판매가 $23, Cica 크림·토너 무향, 연령·지출 추정 표시, Ulta 격차 원인 가설화). Phase 5 검증 + Phase 6 실행안 작성 (`work/medicube_persona/04_검증_실행안.md`). 다음: 저점 리뷰 수집 |
-| 11/18 | **주력 퍼소나는 정하지 않기로 함.** 기획 상황별로 퍼소나를 고르는 가이드 작성 (`work/medicube_persona/05_상황별_퍼소나_적용가이드.md`). 앞으로 기획은 이 가이드로 퍼소나 1~2개를 골라 시작 |
+| 11/18 | 메디큐브 미국·유럽 퍼소나·고객여정 분석용 워크플로우와 마스터프롬프트 작성 (`work/apr/medicube_persona/master_prompt.md`) |
+| 11/18 | 메디큐브 Phase 0~3 진행: 브리프, 공개 2차 자료 VOC 코딩(근거 단위 33개), 세분화 축, 가설 퍼소나 5개 (`work/apr/medicube_persona/01_브리프_VOC_퍼소나가설.md`). 다음: 딥다이브 대상 확정(제안 P1·P3·P2, 선택 P4) |
+| 11/18 | P1·P3·P2·P4 프로파일링(미국·유럽 비교) + 5-Whys + 6단계 CJM (`work/apr/medicube_persona/02_퍼소나_프로파일링_딥다이브.md`). 모두 가설, 리뷰 원문 보강 필요 |
+| 11/18 | `work/apr/메디큐브_미국유럽_리뷰분석_퍼소나_고객여정_자료.md`(SRC-13) 반영해 고객여정지도 v2 작성 (`work/apr/medicube_persona/03_고객여정지도_v2.md`). 확인됨: Sephora US 미입점, 모공패드 채널별 구성 다름, P2는 하위 유형 2개로 유지. 8종 세트 실판매가는 약 $237~241(FastMoss)로 수정 |
+| 11/18 | 사용자가 고친 SRC-13 반영해 v2 재수정(모공패드 실판매가 $23, Cica 크림·토너 무향, 연령·지출 추정 표시, Ulta 격차 원인 가설화). Phase 5 검증 + Phase 6 실행안 작성 (`work/apr/medicube_persona/04_검증_실행안.md`). 다음: 저점 리뷰 수집 |
+| 11/18 | **주력 퍼소나는 정하지 않기로 함.** 기획 상황별로 퍼소나를 고르는 가이드 작성 (`work/apr/medicube_persona/05_상황별_퍼소나_적용가이드.md`). 앞으로 기획은 이 가이드로 퍼소나 1~2개를 골라 시작 |
 | 11/21 | 랜딩페이지·MVP 설계를 포트폴리오용 1장으로 요약 (`work/apr/portfolio_1page.md`) |
 
 ## 3. 현재 진행 상태
@@ -159,3 +159,4 @@
 ## 2026-11-22 GitHub 업로드
 - 올린 것: 벤치마킹(benchmark_후보, compare, 경쟁사_조사표, pdp_해부, pattern_*), 퍼소나·고객여정(medicube_persona/, 리뷰분석 자료), 포지셔닝(positioning*.html), 훅(hook_chart.html, 조사_첫3초후킹), MVP(mvp.html/md, mvp_방향, img/), 조사 최종본(research_v5.csv)
 - 안 올린 것: 백업·옛 버전 csv, capture/ 광고 캡처(다른 브랜드 이미지), comments_tiktok(댓글 원문), 스크립트·테스트 파일
+- 2026-11-22: medicube_persona 폴더를 work/apr/ 안으로 옮김
