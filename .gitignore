@@ -1,0 +1,61 @@
+# ===== 비밀 정보 =====
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+secrets/
+secret/
+*secret*
+*credential*
+*token*
+.mcp.json
+settings.local.json
+.claude/settings.local.json
+
+# ===== 개인정보: 이력서·지원서·자기소개서·포트폴리오 =====
+*이력서*
+*지원서*
+*자기소개서*
+*포트폴리오*
+*발표자료*
+resume*
+cover_letter*
+
+# ===== 고객 자료: 리얼베리어 고객사 작업물 =====
+*리얼베리어*
+clients/*/data/
+clients/*/evidence/
+clients/*/03_insight/data/
+!clients/_template/data/
+!clients/_template/evidence/
+!clients/_demo/data/
+!clients/_demo/evidence/
+!clients/_demo/03_insight/data/
+
+# ===== 고객 자료: 리뷰 원문 / 리뷰어 정보 =====
+*리뷰원문*
+*리뷰 원문*
+*올리브영 리뷰*
+*voc_coded*
+*selfcare_coded*
+*고객후기*
+
+# ===== 위치 정보가 든 사진 / 큰 영상 =====
+IMG_*.JPG
+IMG_*.jpg
+IMG_*.jpeg
+IMG_*.heic
+IMG_*.HEIC
+*.mov
+*.mp4
+
+# ===== 기타 =====
+.DS_Store
+__pycache__/
+*.pyc
+.idea/
+.Rhistory
+node_modules/
