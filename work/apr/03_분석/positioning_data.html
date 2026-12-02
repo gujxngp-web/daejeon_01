@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>포지셔닝 맵 (점수 기반)</title>
+<style>
+:root{--bg:#fafaf8;--ink:#1d1d1b;--mute:#6b6b66;--line:#d9d8d2;--card:#fff;--q:#f1efe9;--me:#d6336c;--b1:#2b6cb0;--b2:#2f855a;--b3:#b7791f}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--ink:#f2f1ec;--mute:#a3a29b;--line:#3a3935;--card:#201f1d;--q:#1c1b19;--me:#ff7aa8;--b1:#79b0ee;--b2:#6fd09a;--b3:#e5b25d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 8px}
+.sub{color:var(--mute);margin:0 0 16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+svg{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:13px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--q)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.hl{border-left:5px solid var(--b1);background:var(--card);border-radius:10px;padding:10px 14px;border:1px solid var(--line);border-left-width:5px}
+li{margin:4px 0;font-size:14px}
+code{background:var(--q);padding:1px 5px;border-radius:4px;font-size:12px}
+.legend{font-size:12px;color:var(--mute);margin:6px 2px}
+</style>
+</head>
+<body>
+<main>
+<h1>포지셔닝 맵 (점수 기반): 메디큐브 vs 아누아·조선미녀·디오디너리</h1>
+<p class="sub"><code>archive.csv</code> 건마다 1~5점을 매겨(<code>score.csv</code>) 브랜드 평균을 좌표로 썼다. 가로 = 대상 폭(축 3), 세로 = 약속 방향(축 1). 2026-11-19 기준.</p>
+<div class="box"><svg id="svg" viewBox="-70 0 1030 640" role="img" aria-label="점수 기반 산점도"></svg>
+<div class="legend">● 점수 평균(색 점) / ▢ 손으로 배치한 <code>positioning.html</code> 맵 1 위치를 1~5로 환산한 것 / 작은 연한 점 = 개별 건(겹치면 진해짐). 점 옆 n은 평균에 쓴 표본 건수.</div></div>
+
+<h2>점수 기준</h2>
+<div class="two">
+<table><caption style="text-align:left;font-weight:700;padding:4px 0">가로축: 대상 폭 (1 = 한 고객에게 / 5 = 여러 하위 고객에게)</caption>
+<tr><th>점수</th><th>기준</th></tr>
+<tr><td>1</td><td>글자·캡션에 대상 단서가 없고 누구에게나 같은 말을 한다(제품 소개·밈·이벤트).</td></tr>
+<tr><td>2</td><td>고민이나 부위만 지정하고(눈가, 여드름, 턱선) 사람 단서는 없다.</td></tr>
+<tr><td>3</td><td>사람 단서가 1종 있다(언어, 나이·역할, 피부톤, 피부 타입, 커뮤니티, 사용 경험 중 하나).</td></tr>
+<tr><td>4</td><td>사람 단서가 2종 있다.</td></tr>
+<tr><td>5</td><td>사람 단서가 3종 이상이거나, 한 소재에서 여러 하위 고객을 나눠 보여 준다(분할·선택형).</td></tr></table>
+<table><caption style="text-align:left;font-weight:700;padding:4px 0">세로축: 약속 방향 (1 = 결과 / 5 = 진정)</caption>
+<tr><th>점수</th><th>기준</th></tr>
+<tr><td>1</td><td>결과·변화만 약속한다(전후, 수치, 즉각 효과). 순함·진정 언급이 없다.</td></tr>
+<tr><td>2</td><td>결과가 중심이고 순함·저자극·보호는 부수로 나온다.</td></tr>
+<tr><td>3</td><td>결과와 진정(장벽·보습 포함)이 비슷한 비중이다.</td></tr>
+<tr><td>4</td><td>진정·보호가 중심이고 결과는 부수로 나온다.</td></tr>
+<tr><td>5</td><td>진정·자극 완화만 약속한다.</td></tr>
+<tr><td>제외</td><td>피부 약속이 없다(밈·이벤트·선물·사용법만). 평균에서 뺀다.</td></tr></table>
+</div>
+
+<h2>한계</h2>
+<ul>
+<li><b>주관 평가:</b> 점수는 한 사람(Claude)이 글자·캡션·상세페이지 내용을 읽고 기준에 맞춰 매겼다. 평가자가 하나라 일치도는 검증하지 못했고, 경계(예: 2점과 3점)는 달라질 수 있다.</li>
+<li><b>표본:</b> 이 4개 브랜드는 대상 폭 36건(광고 20·오가닉 12·상세 4), 약속 방향은 24건이다. 요청문의 "약 27건"과 달라서 실제 건수를 적었고, 약속 방향은 피부 약속이 없는 건을 뺐기 때문에 브랜드마다 n이 다르다(메디큐브 4, 디오디너리 4, 조선미녀 7, 아누아 9).</li>
+<li>n이 4인 점(메디큐브, 디오디너리)은 건 하나만 바뀌어도 평균이 크게 움직인다.</li>
+<li>소재는 게재 6~192일의 단면이고 반응·성과 데이터는 쓰지 않았다. 위치는 소재가 보이는 방향일 뿐 성과와 무관하다.</li>
+<li>건마다 점수와 근거 문장은 <code>score.csv</code>에 있다(전체 archive 63건 포함).</li>
+</ul>
+
+<h2>손 배치(positioning.html 맵 1)와의 비교</h2>
+<table id="cmp"></table>
+<div class="hl" style="margin-top:12px">
+<b>가장 다른 브랜드: 아누아</b> (환산 위치 차이 2.78, 나머지는 0.82~1.71)
+<ul>
+<li><b>손 배치:</b> 대상 단서 4건, 진정 비중 33%라서 "진정 x 여러 하위 고객" 칸 가까이에 뒀다(환산 가로 3.67, 세로 4.30).</li>
+<li><b>점수 평균:</b> 가로 2.11, 세로 2.00이라 한가운데 아래쪽이다.</li>
+<li><b>이유 1, 세로:</b> 손 배치는 "진정을 약속하는 소재의 비율"(3/9건 = 33%)을 0~40% 축에 놓아서 33%가 위쪽 끝에 닿는다. 점수는 건마다 강도를 매겨 평균하므로, 결과 소재 5건(#1~#5는 1~2점)이 진정 소재 3건(#6 3점, #8·#9 4점)을 끌어내려 2.00이 된다. 같은 데이터가 비율로는 "진정이 많은 브랜드", 평균으로는 "결과 쪽 브랜드"로 읽힌다.</li>
+<li><b>이유 2, 가로:</b> 손 배치는 단서가 있는 소재의 합(4건)을 세었고, 점수는 단서 없는 소재(#2, #7, #8, 1점)까지 평균에 넣어 대상 폭이 낮게 나온다.</li>
+<li><b>의미:</b> 손 배치는 "시도한 하위 고객·약속의 가짓수", 점수 평균은 "소재 전체가 평균적으로 향하는 방향"을 잰다. 아누아처럼 결과 소재 위에 진정 소재가 몇 건 얹힌 브랜드에서 둘이 가장 크게 벌어진다.</li>
+</ul></div>
+<p class="legend">환산: 손 배치 가로(0~6건)는 1+건수/6x4, 세로(0~40%)는 1+비율/40x4로 1~5에 맞췄다. 이 환산도 임의라서 거리 값은 순서를 보는 용도다.</p>
+</main>
+<script>
+const D={"메디큐브": {"a": 2.0, "b": 1.25, "nA": 9, "nB": 4, "hx": 3.0, "hy": 1.0, "dist": 1.03, "items": [["M-01", 1, 1], ["M-02", 3, null], ["M-03", 3, null], ["M-04", 1, null], ["M-05", 3, null], ["M-06", 1, 1], ["M-07", 1, null], ["M-08", 2, 1], ["M-09", 3, 2]]}, "아누아": {"a": 2.11, "b": 2.0, "nA": 9, "nB": 9, "hx": 3.67, "hy": 4.3, "dist": 2.78, "items": [["1", 3, 1], ["2", 1, 1], ["3", 3, 1], ["4", 3, 1], ["5", 2, 2], ["6", 3, 3], ["7", 1, 1], ["8", 1, 4], ["9", 2, 4]]}, "조선미녀": {"a": 2.67, "b": 1.71, "nA": 9, "nB": 7, "hx": 4.33, "hy": 2.1, "dist": 1.71, "items": [["10", 2, 1], ["11", 2, 1], ["12", 3, 2], ["13", 2, 1], ["14", 4, 2], ["15", 2, 1], ["16", 5, null], ["17", 3, null], ["18", 1, 4]]}, "디오디너리": {"a": 2.0, "b": 1.75, "nA": 9, "nB": 4, "hx": 1.67, "hy": 1.0, "dist": 0.82, "items": [["19", 2, null], ["20", 1, null], ["21", 3, 2], ["22", 2, null], ["23", 3, 2], ["24", 1, null], ["25", 2, 1], ["26", 1, null], ["27", 3, 2]]}};
+const NS="http://www.w3.org/2000/svg";
+const COL={"메디큐브":"var(--me)","아누아":"var(--b1)","조선미녀":"var(--b2)","디오디너리":"var(--b3)"};
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+const svg=document.getElementById("svg");
+const X0=130,X1=880,Y0=540,Y1=70;
+const px=v=>X0+(v-1)/4*(X1-X0), py=v=>Y0-(v-1)/4*(Y0-Y1);
+svg.append(el("rect",{x:90,y:40,width:810,height:530,fill:"none",stroke:"var(--line)"}));
+svg.append(el("rect",{x:90,y:40,width:px(3)-90,height:py(3)-40,fill:"var(--q)"}));
+svg.append(el("rect",{x:px(3),y:py(3),width:900-px(3),height:570-py(3),fill:"var(--q)"}));
+svg.append(el("line",{x1:px(3),y1:40,x2:px(3),y2:570,stroke:"var(--line)","stroke-dasharray":"4 4"}));
+svg.append(el("line",{x1:90,y1:py(3),x2:900,y2:py(3),stroke:"var(--line)","stroke-dasharray":"4 4"}));
+[1,2,3,4,5].forEach(v=>{svg.append(el("text",{x:px(v),y:590,"text-anchor":"middle","font-size":12,fill:"var(--mute)"},v));svg.append(el("text",{x:84,y:py(v)+4,"text-anchor":"end","font-size":12,fill:"var(--mute)"},v))});
+svg.append(el("text",{x:495,y:618,"text-anchor":"middle","font-size":14,"font-weight":600,fill:"var(--ink)"},"대상 폭 (1 한 고객 ↔ 5 여러 하위 고객)"));
+svg.append(el("text",{x:-40,y:300,transform:"rotate(-90 -40 300)","text-anchor":"middle","font-size":14,"font-weight":600,fill:"var(--ink)"},"약속 방향 (1 결과 ↔ 5 진정)"));
+svg.append(el("text",{x:100,y:60,"font-size":12,fill:"var(--mute)"},"진정 x 좁은 대상"));
+svg.append(el("text",{x:890,y:60,"font-size":12,fill:"var(--mute)","text-anchor":"end"},"진정 x 여러 하위 고객"));
+svg.append(el("text",{x:100,y:562,"font-size":12,fill:"var(--mute)"},"결과 x 좁은 대상"));
+svg.append(el("text",{x:890,y:562,"font-size":12,fill:"var(--mute)","text-anchor":"end"},"결과 x 여러 하위 고객"));
+// item dots
+Object.keys(D).forEach(b=>{D[b].items.forEach((it,i)=>{ if(it[2]===""||it[2]==null) return;
+  const jx=((i*37)%11-5)*1.6, jy=((i*53)%11-5)*1.6;
+  svg.append(el("circle",{cx:px(it[1])+jx,cy:py(it[2])+jy,r:4,fill:COL[b],opacity:.22}))})});
+// hand + avg
+const off={"메디큐브":[16,4,"start"],"아누아":[-16,-12,"end"],"조선미녀":[16,0,"start"],"디오디너리":[-16,8,"end"]};
+Object.keys(D).forEach(b=>{const v=D[b];
+  svg.append(el("line",{x1:px(v.hx),y1:py(v.hy),x2:px(v.a),y2:py(v.b),stroke:COL[b],"stroke-dasharray":"3 4",opacity:.7}));
+  svg.append(el("rect",{x:px(v.hx)-8,y:py(v.hy)-8,width:16,height:16,fill:"none",stroke:COL[b],"stroke-width":2}));
+});
+Object.keys(D).forEach(b=>{const v=D[b];
+  svg.append(el("circle",{cx:px(v.a),cy:py(v.b),r:b==="메디큐브"?13:11,fill:COL[b],stroke:b==="메디큐브"?"var(--ink)":"none","stroke-width":2}));
+  const o=off[b];
+  svg.append(el("text",{x:px(v.a)+o[0],y:py(v.b)+o[1],"text-anchor":o[2],"font-size":b==="메디큐브"?15:14,"font-weight":800,fill:b==="메디큐브"?"var(--me)":"var(--ink)"},b+" ("+v.a.toFixed(2)+", "+v.b.toFixed(2)+")"));
+  svg.append(el("text",{x:px(v.a)+o[0],y:py(v.b)+o[1]+15,"text-anchor":o[2],"font-size":11.5,fill:"var(--mute)"},"가로 n="+v.nA+" / 세로 n="+v.nB));
+});
+// comparison table
+let h="<tr><th>브랜드</th><th>점수 평균 (가로, 세로)</th><th>표본 n (가로 / 세로)</th><th>손 배치 환산 (가로, 세로)</th><th>차이</th></tr>";
+Object.keys(D).forEach(b=>{const v=D[b];h+=`<tr><td>${b}</td><td>${v.a.toFixed(2)}, ${v.b.toFixed(2)}</td><td>${v.nA} / ${v.nB}</td><td>${v.hx.toFixed(2)}, ${v.hy.toFixed(2)}</td><td>${v.dist.toFixed(2)}</td></tr>`});
+document.getElementById("cmp").innerHTML=h;
+</script>
+</body>
+</html>
