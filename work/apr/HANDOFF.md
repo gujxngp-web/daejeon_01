@@ -160,3 +160,6 @@
 - 올린 것: 벤치마킹(benchmark_후보, compare, 경쟁사_조사표, pdp_해부, pattern_*), 퍼소나·고객여정(medicube_persona/, 리뷰분석 자료), 포지셔닝(positioning*.html), 훅(hook_chart.html, 조사_첫3초후킹), MVP(mvp.html/md, mvp_방향, img/), 조사 최종본(research_v5.csv)
 - 안 올린 것: 백업·옛 버전 csv, capture/ 광고 캡처(다른 브랜드 이미지), comments_tiktok(댓글 원문), 스크립트·테스트 파일
 - 2026-11-22: medicube_persona 폴더를 work/apr/ 안으로 옮김
+
+## 2026-12-02 구조 정리
+- 이 파일을 `work/HANDOFF.md`에서 `work/apr/HANDOFF.md`로 옮김. 주제·회사 정보는 `TOPIC.md`로 분리.
