@@ -7,7 +7,7 @@ var MAP={m:"hook",pos:"score",show:{}};BRS.forEach(function(b){MAP.show[b]=1});
 function hookOf(v){return(v||"").split(";").map(function(s){s=s.trim();for(var i=0;i<HT.length;i++)if(s.indexOf(HT[i])==0)return HT[i];return s?"규칙 밖":""}).filter(Boolean)}
 function med(a){a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length?(a.length%2?a[m]:(a[m-1]+a[m])/2):0}
 function jump(brand,q){if(S.name!="archive.csv")load("archive.csv",DATA.csv["archive.csv"]);S.brand=brand||"";S.q="";$("q").value="";S.f=q?{col:/^(M-)?\d+$/.test(q)?"번호":"첫 3초 훅 유형",val:q}:null;render();
-$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+if($("outBox"))$("outBox").open=true;$("out").scrollIntoView({behavior:"smooth",block:"start"})}
 $("mapTabs").onclick=function(e){var m=e.target.getAttribute&&e.target.getAttribute("data-m");if(m){MAP.m=m;drawMap()}};
 function drawMap(){[].forEach.call($("mapTabs").children,function(b){b.className=b.getAttribute("data-m")==MAP.m?"on":""});
 $("mapOut").innerHTML='<div class="note" style="margin-bottom:8px">'+MAPHELP[MAP.m]+'</div>'+({hook:mHook,ev:mEv,run:mRun,pos:mPos})[MAP.m]()}
@@ -27,7 +27,7 @@ var me=Object.keys(C["메디큐브"]||{}).filter(function(h){return h!="해당 �
 var none=top.filter(function(h){return!(C["메디큐브"]||{})[h]});
 return o+'<ul class="ins"><li>경쟁사가 가장 많이 쓴 훅: <b>'+top.slice(0,3).map(function(h){return h+" "+tot[h]+"건"}).join(" · ")+'</b></li>'+
 '<li>메디큐브가 가장 많이 쓴 훅: <b>'+(me.slice(0,2).map(function(h){return h+" "+C["메디큐브"][h]+"건"}).join(" · ")||"없음")+'</b></li>'+
-(none.length?'<li>경쟁사는 쓰는데 메디큐브엔 없는 훅: <b>'+none.join(", ")+'</b> → ④ 실험 후보</li>':"")+'<li class="note">한 줄에 훅이 여러 개(;)면 각각 셌어요. 사람이 골라 모은 63줄이라 시장 전체를 대표하진 않아요.</li></ul>'}
+(none.length?'<li>경쟁사는 쓰는데 메디큐브엔 없는 훅: <b>'+none.join(", ")+'</b> → 5단계 실험 후보</li>':"")+'<li class="note">한 줄에 훅이 여러 개(;)면 각각 셌어요. 사람이 골라 모은 63줄이라 시장 전체를 대표하진 않아요.</li></ul>'}
 
 function mEv(){var T=["성분·사양","수치","비교","후기","전문가","인증","해당 없음"],C={광고:{},오가닉:{}},N={광고:0,오가닉:0};
 ARC.forEach(function(r){var k=r["유형"];if(!C[k])return;N[k]++;(r["근거 유형"]||"").split(";").forEach(function(s){s=s.trim();var h=T.filter(function(x){return s.indexOf(x)==0})[0];if(h)C[k][h]=(C[k][h]||0)+1})});
