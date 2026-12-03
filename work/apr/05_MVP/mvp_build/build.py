@@ -70,7 +70,7 @@ else:
     print('썸네일 폴더 없음 → 기존 mvp.html 썸네일', len(imgs), '장 재사용')
 
 DATA = {
-  'csv': {k: rd(F(k)) for k in ['research.csv', 'archive.csv', '우리광고성과_예시.csv', '우리광고_시청유지_예시.csv', 'comment_summary.csv', 'score.csv', 'price_table.csv']},
+  'csv': {k: rd(F(k)) for k in ['research.csv', 'archive.csv', 'comment_summary.csv', 'score.csv', 'price_table.csv']},
   'img': imgs,
   'md': {
     'compare': md(rd(F('compare.md'))),

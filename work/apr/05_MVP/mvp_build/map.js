@@ -7,7 +7,7 @@ var MAP={m:"hook",pos:"score",show:{}};BRS.forEach(function(b){MAP.show[b]=1});
 function hookOf(v){return(v||"").split(";").map(function(s){s=s.trim();for(var i=0;i<HT.length;i++)if(s.indexOf(HT[i])==0)return HT[i];return s?"규칙 밖":""}).filter(Boolean)}
 function med(a){a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length?(a.length%2?a[m]:(a[m-1]+a[m])/2):0}
 function jump(brand,q){if(S.name!="archive.csv")load("archive.csv",DATA.csv["archive.csv"]);S.brand=brand||"";S.q="";$("q").value="";S.f=q?{col:/^(M-)?\d+$/.test(q)?"번호":"첫 3초 훅 유형",val:q}:null;render();
-$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+if($("outBox"))$("outBox").open=true;$("out").scrollIntoView({behavior:"smooth",block:"start"})}
 $("mapTabs").onclick=function(e){var m=e.target.getAttribute&&e.target.getAttribute("data-m");if(m){MAP.m=m;drawMap()}};
 function drawMap(){[].forEach.call($("mapTabs").children,function(b){b.className=b.getAttribute("data-m")==MAP.m?"on":""});
 $("mapOut").innerHTML='<div class="note" style="margin-bottom:8px">'+MAPHELP[MAP.m]+'</div>'+({hook:mHook,ev:mEv,run:mRun,pos:mPos})[MAP.m]()}
