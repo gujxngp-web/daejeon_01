@@ -4,7 +4,7 @@ H = pathlib.Path(__file__).resolve().parent
 tpl = (H / "tpl.html").read_text(encoding="utf-8").split("\n")
 page = H.parent / "MVP_개선.html"
 html = page.read_text(encoding="utf-8")
-data_line = next(l for l in html.split("\n") if l.startswith("var DATA="))
+data_line = next(l for l in (H.parent / "mvp.html").read_text(encoding="utf-8").split("\n") if l.startswith("var DATA="))
 def blk(a, b): return "\n".join(tpl[a-1:b])
 start = lambda s: next(i+1 for i,l in enumerate(tpl) if l.startswith(s))
 js = "\n".join([data_line, blk(start("function parse"), start("function parse")+5),
