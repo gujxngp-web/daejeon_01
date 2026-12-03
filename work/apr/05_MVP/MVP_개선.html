@@ -151,6 +151,15 @@ section[hidden]{display:none}
 .cnum{display:inline-block;min-width:58px;padding:5px 10px;border-radius:980px;font-size:14px;font-weight:600;color:var(--ink)}.cnum small{font-size:11px;font-weight:400;color:var(--sub)}#ebox textarea{width:100%;min-height:120px;font-size:12px}
 .srch{margin:10px 0 4px}.srch .pick{margin-top:6px}.slinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:8px}.slinks a{display:block;background:var(--fill);border-radius:10px;padding:7px 10px;text-decoration:none}.slinks b{display:block;font-size:13px;color:var(--blue)}.slinks span{font-size:11px;color:var(--sub)}.ins3{margin-top:14px;background:var(--fill);border-radius:12px;padding:10px 14px}.ins3 h4{margin:0 0 4px;font-size:14px}.ins3 ul{margin:0;padding-left:18px;font-size:13px;line-height:1.8}.wc{margin-right:8px;font-weight:600}.wc small{font-weight:400;color:var(--sub)}
 /* 3 USP */
+.tip{position:relative;cursor:help;border-bottom:1px dotted currentColor;outline:0}
+.tipb{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:230px;padding:10px 12px;border-radius:12px;background:rgba(29,29,31,.92);color:#f5f5f7;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:12px;font-weight:400;line-height:1.5;text-align:left;white-space:normal;pointer-events:none;
+ opacity:0;transform:translateY(8px) scale(.94);transform-origin:20px 100%;transition:opacity .16s ease,transform .16s ease}
+.tipb b{display:block;font-size:13px;margin-bottom:3px;color:#fff}
+.tip:hover .tipb,.tip:focus .tipb{opacity:1;transform:none;transition:opacity .22s ease,transform .38s cubic-bezier(.34,1.56,.64,1)}
+.wts label:nth-child(n+3) .tipb{left:auto;right:0;transform-origin:calc(100% - 20px) 100%}
+@media(prefers-reduced-motion:reduce){.tipb,.tip:hover .tipb{transition:opacity .15s;transform:none}}
+.vb{display:grid;gap:16px}.sc3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.sc3>div{background:var(--fill);border-radius:12px;padding:10px 12px;font-size:13px}.sc3 small{display:block;color:var(--blue);font-weight:600;font-size:11px}
+@media(max-width:820px){.sc3{grid-template-columns:1fr}}
 .hk3{background:var(--hl);border-radius:14px;padding:12px 14px;margin-top:12px}.row3{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.row3 b{color:var(--blue)}
 .hk3 .ta{font-size:16px;font-weight:600;background:var(--panel)}.hk3 .pick{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.hk3 .pick button{padding:4px 10px;font-size:12px}.hk3 .pick button[aria-pressed=true]{background:var(--blue);color:#fff}
 .ck{list-style:none;padding:0;margin:0 0 10px;font-size:12px}.ck li:before{content:"✓ ";color:var(--wow);font-weight:700}.ck li.n{color:var(--sub)}.ck li.n:before{content:"· ";color:var(--pain)}
@@ -174,7 +183,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 @media(max-width:820px){.ug{grid-template-columns:1fr}.wts{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <header><div class="wrap hd"><h1>광고 소재 의사결정 보드</h1>
-<nav aria-label="작업 단계"><button type="button" data-tab="s1" aria-current="step">1 퍼소나</button><button type="button" data-tab="s2">2 경쟁사</button><button type="button" data-tab="s3">3 USP</button><button type="button" disabled>4 AI 영상<small>준비 중</small></button><button type="button" disabled>5 성과<small>준비 중</small></button></nav></div></header>
+<nav aria-label="작업 단계"><button type="button" data-tab="s1" aria-current="step">1 퍼소나</button><button type="button" data-tab="s2">2 경쟁사</button><button type="button" data-tab="s3">3 USP</button><button type="button" data-tab="s4">4 AI 영상</button><button type="button" disabled>5 성과<small>준비 중</small></button></nav></div></header>
 <main class="wrap">
  <section id="s1">
   <h2 class="pt">고객은 무엇에 아파하고, 무엇에 반했나</h2><p class="ps">우리 제품 리뷰에서 핵심 키워드만 뽑아요.</p>
@@ -416,13 +425,17 @@ dl("경쟁사_틱톡수집_"+new Date().toISOString().slice(0,10)+".csv","﻿"+[
 load("research.csv",DATA.csv["research.csv"]);fDraw();drawMap();
 })();</script><!--__LEGACY_END__-->
  </section>
+ <section id="s4" hidden>
+  <h2 class="pt">확정한 훅으로 AI 영상 만들기</h2><p class="ps"><b id="vSrc"></b> · 3단계에서 확정한 훅이 들어와요.</p>
+  <div class="vb" id="vL"></div>
+ </section>
  <section id="s3" hidden>
   <h2 class="pt">USP를 첫 3초에 어떻게 담을까</h2><p class="ps"><b id="uSrc"></b> · 1·2단계 결과가 자동으로 들어와요.</p>
   <div class="panel" style="margin-bottom:16px"><h3>첫 3초 훅 보드</h3><div id="uHB" style="overflow-x:auto"></div></div>
   <div class="ub"><span>퍼소나</span><div class="pf" id="uPer"></div></div>
   <div class="ub"><span>제품</span><div class="pf" id="uProd"></div></div>
   <div class="ug"><div class="panel"><h3>USP 순위</h3><div class="wts" id="uW"></div><div class="ul" id="uL"></div>
-   <div class="lg4"><span><i class="c1"></i>고객이 원함</span><span><i class="c2"></i>경쟁 빈자리</span><span><i class="c3"></i>우리 증명</span><span><i class="c4"></i>맞춤</span></div></div>
+   <div class="lg4"><span><i class="c1"></i><span class="tip" tabindex="0" data-ti="0">고객이 원함</span></span><span><i class="c2"></i><span class="tip" tabindex="0" data-ti="1">경쟁 빈자리</span></span><span><i class="c3"></i><span class="tip" tabindex="0" data-ti="2">우리 증명</span></span><span><i class="c4"></i><span class="tip" tabindex="0" data-ti="3">맞춤</span></span></div></div>
    <div class="panel" id="uD"></div></div>
   <details class="panel" style="margin-top:16px"><summary><b>제품 × 퍼소나 지도</b> <span class="note">칸을 누르면 그 조합으로</span></summary><div style="overflow-x:auto;margin-top:10px" id="uM"></div></details>
  </section>
@@ -770,12 +783,14 @@ function hookCard(cu){const a=M.a,k=uhk(cu),v=UH[k]||{},I=a?hookInsight(a,M.s,gr
  '<textarea class="ta" id="uhT" rows="2" aria-label="첫 3초 훅 문장">'+esc(txt)+'</textarea>'+
  '<div class="pick">'+HOOKS.map(x=>'<button type="button" data-uht="'+esc(x)+'" aria-pressed="'+(x==ty)+'">'+esc(x)+'</button>').join("")+'</div>'+
  '<ul class="ck">'+ck.map(c=>'<li class="'+(c[0]?"y":"n")+'">'+esc(c[1])+'</li>').join("")+'</ul>'+
- '<button type="button" class="dark" id="uhOk">'+(v.ok?"확정 풀기":"이 훅으로 확정")+'</button></div>'}
+ '<button type="button" class="dark" id="uhOk">'+(v.ok?"확정 풀기":"이 훅으로 확정")+'</button>'+(v.ok?' <button type="button" data-tab="s4">4단계 AI 영상으로 →</button>':'')+'</div>'}
 function hookBoard(){const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].txt);if(!L.length)return'<p class="empty">USP를 고르고 첫 3초 훅을 적으면 여기에 모여요.</p>';
  return'<table class="um"><thead><tr><th>퍼소나</th><th>USP</th><th>첫 3초 훅</th><th>유형</th><th></th></tr></thead><tbody>'+L.map(k=>{const p=k.split("§"),pe=p.pop(),id=p.pop(),u=uOf(id),v=UH[k];return u?'<tr><td>'+esc(pe)+'</td><td>'+esc(u.name)+'</td><td><b>'+esc(v.txt)+'</b></td><td>'+esc(v.type||"-")+'</td><td>'+(v.ok?"✓ 확정":'<span class="note">초안</span>')+'</td></tr>':''}).join("")+'</tbody></table>'}
 
 const UD=Object.assign({per:"P3",prod:0,w:[1,1,1,2],sel:{},adj:{}},store.get("usp")||{});const usv=()=>store.set("usp",UD);
 let M=USPD;
+const WTIP=["리뷰에서 얼마나 자주, 얼마나 아프게 나온 말인지. 고객이 떠나기 직전 고민일수록 높아요.","경쟁사 광고가 이 말을 안 할수록 높아요. 2단계 표에서 자동으로 세요.","우리가 이 말을 믿게 할 근거(시험 수치·후기·배지)가 있는지. 근거 없는 약속은 낮아요.","지금 고른 퍼소나·제품에 딱 맞는 USP인지. 주 대상이면 높아요."];
+const tip=(i,t)=>'<span class="tip" tabindex="0">'+t+'<span class="tipb" role="tooltip"><b>'+t+'</b>'+WTIP[i]+'</span></span>';
 const uOf=id=>M.USP.find(u=>u.id==id),WN=["고객이 원함","경쟁 빈자리","우리 증명","맞춤"];
 function ufit(u){const p=u.per[0]==UD.per?5:u.per.includes(UD.per)?4:1,q=u.prod==UD.prod?5:2;return{p,q,v:Math.round((p+q)/2)}}
 function usc(u){const a=UD.adj[u.id]||{};return[a.need||u.need[0],u.gap,a.proof||u.proof[0],ufit(u).v]}
@@ -784,7 +799,7 @@ const urank=()=>M.USP.slice().sort((a,b)=>utot(b)-utot(a)),ucur=()=>uOf(UD.sel[M
 function drawUsp(){M=uModel();if(!M.PER.some(p=>p.id==UD.per))UD.per=M.PER[0].id;if(!M.PROD[UD.prod])UD.prod=0;$("uSrc").textContent=M.title;$("uHB").innerHTML=hookBoard();const P=M.PER.find(p=>p.id==UD.per),pr=M.PROD[UD.prod];
  $("uPer").innerHTML=M.PER.map(p=>'<button type="button" data-up="'+p.id+'" aria-pressed="'+(p.id==UD.per)+'">'+p.id+' '+esc(p.name)+'</button>').join("");
  $("uProd").innerHTML=M.PROD.map((p,i)=>'<button type="button" data-upr="'+i+'" aria-pressed="'+(i==UD.prod)+'">'+esc(p[0])+'</button>').join("");
- $("uW").innerHTML=WN.map((t,i)=>'<label>'+t+' <b>×'+UD.w[i]+'</b><input type="range" min="0" max="3" data-uw="'+i+'" value="'+UD.w[i]+'" aria-label="'+t+' 비중"></label>').join("");
+ $("uW").innerHTML=WN.map((t,i)=>'<label>'+tip(i,t)+' <b>×'+UD.w[i]+'</b><input type="range" min="0" max="3" data-uw="'+i+'" value="'+UD.w[i]+'" aria-label="'+t+' 비중"></label>').join("");
  const L=urank(),cu=ucur(),C=["c1","c2","c3","c4"],first={};[...$("uL").children].forEach(el=>first[el.dataset.u]=el.getBoundingClientRect().top);
  $("uL").innerHTML=L.map((u,i)=>'<button type="button" class="ui" data-u="'+u.id+'" aria-pressed="'+(u.id==cu.id)+'"><span class="rk">'+(i+1)+'</span><span><span class="nm">'+esc(u.name)+'</span><span class="mb">'+usc(u).map((v,k)=>'<i><b class="'+C[k]+'" style="width:'+v*20+'%"></b></i>').join("")+'</span></span><span class="tot">'+utot(u).toFixed(1)+'</span></button>').join("");
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)[...$("uL").children].forEach(el=>{const d=first[el.dataset.u]==null?0:first[el.dataset.u]-el.getBoundingClientRect().top;if(!d)return;el.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:400,easing:"cubic-bezier(.2,.8,.2,1)"})});
@@ -802,14 +817,26 @@ function drawUsp(){M=uModel();if(!M.PER.some(p=>p.id==UD.per))UD.per=M.PER[0].id
  M.PROD.forEach((q,i)=>{o+='<tr><th>'+esc(q[0])+'</th>'+M.PER.map(p=>{UD.per=p.id;UD.prod=i;const u=ucur(),t=utot(u),m=q[1]=="*"||q[1]==p.id||q[2]==p.id;UD.per=keep[0];UD.prod=keep[1];
   return'<td class="'+(keep[0]==p.id&&keep[1]==i?"cur ":"")+(m?"":"dim")+'" data-uc="'+p.id+'|'+i+'">'+esc(u.name)+'<small>'+t.toFixed(1)+'</small></td>'}).join("")+'</tr>'});
  $("uM").innerHTML=o+'</tbody></table>'}
+document.querySelectorAll("[data-ti]").forEach(el=>el.outerHTML=tip(+el.dataset.ti,el.textContent));
 $("s3").addEventListener("click",e=>{const ht=e.target.closest("[data-uht],#uhOk");if(ht){const cu=ucur(),k=uhk(cu),v=UH[k]=UH[k]||{};v.txt=$("uhT").value;if(ht.id=="uhOk")v.ok=!v.ok;else v.type=v.type==ht.dataset.uht?"":ht.dataset.uht;store.set("uhook",UH);drawUsp();return}const t=e.target.closest("[data-up],[data-upr],[data-u],[data-uc]");if(!t)return;const d=t.dataset;
  if(d.up)UD.per=d.up;else if(d.upr!=null)UD.prod=+d.upr;else if(d.u)UD.sel[M.key+"|"+UD.per+"|"+UD.prod]=d.u;else{const a=d.uc.split("|");UD.per=a[0];UD.prod=+a[1]}usv();drawUsp()});
-$("s3").addEventListener("change",e=>{if(e.target.id=="uhT"){const k=uhk(ucur());UH[k]=Object.assign(UH[k]||{},{txt:e.target.value});store.set("uhook",UH);$("uHB").innerHTML=hookBoard()}});
+$("s3").addEventListener("change",e=>{if(e.target.id=="uhT"){const k=uhk(ucur());UH[k]=Object.assign(UH[k]||{},{txt:e.target.value});store.set("uhook",UH)}});
 $("s3").addEventListener("input",e=>{if(e.target.id=="uhT")return;const d=e.target.dataset;if(d.uw!=null){UD.w[+d.uw]=+e.target.value}else if(d.ua){const u=ucur();UD.adj[u.id]=Object.assign(UD.adj[u.id]||{},{[d.ua]:+e.target.value})}else return;usv();drawUsp()});
+/* ===== 4 AI 영상: 확정한 훅 → 15초 콘티 + 영상 프롬프트 ===== */
+function drawVideo(){M=uModel();$("vSrc").textContent=M.title;const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].ok&&UH[k].txt);
+ if(!L.length){$("vL").innerHTML='<div class="panel"><p class="empty">아직 확정한 훅이 없어요. 3단계에서 훅을 쓰고 "이 훅으로 확정"을 눌러 주세요.</p><button type="button" data-tab="s3">3단계로</button></div>';return}
+ $("vL").innerHTML=L.map((k,i)=>{const p=k.split("§"),pe=p.pop(),id=p.pop(),u=uOf(id),v=UH[k],P=M.PER.find(x=>x.id==pe)||{id:pe,name:""};if(!u)return"";
+  const pr=(u.proof[1]||[])[0]||"",prod=M.PROD[0][0],S=[["0~3초 · 훅",v.txt+(v.type?" ("+v.type+")":"")],["3~10초 · USP",u.name+" — "+u.ko],["10~15초 · 행동","제품 패키지 클로즈업 + '"+(M.a?M.a.brand+" ":"")+prod+"' 자막"]];
+  const pmt="세로 9:16, 15초 숏폼 광고 영상.\n대상: "+P.id+" "+P.name+"\n제품: "+M.title+"\n0~3초 첫 자막: \""+v.txt+"\" ("+(v.type||"훅 유형 자유")+")\n3~10초: "+u.name+"를 보여 주기. 참고: "+u.ko+(pr?" / 근거: "+pr:"")+"\n10~15초: 제품 클로즈업과 제품명 자막.\n규칙: 의학적 효과처럼 말하지 않기, 실제 사람 얼굴·실제 후기를 지어내지 않기, 자연광 셀피 톤.";
+  return'<div class="panel"><div class="note">'+esc(P.id+" "+P.name)+' · '+esc(u.name)+'</div><div class="uq">“'+esc(v.txt)+'”</div>'+
+  '<div class="sc3">'+S.map(s=>'<div><small>'+esc(s[0])+'</small>'+esc(s[1])+'</div>').join("")+'</div>'+
+  '<details style="margin-top:12px"><summary class="note">AI 영상 프롬프트 보기</summary><textarea class="ta" readonly rows="7" id="vp'+i+'">'+esc(pmt)+'</textarea></details>'+
+  '<button type="button" class="dark" style="margin-top:10px" data-vcp="'+i+'">영상 프롬프트 복사</button> <span class="note">Sora·Veo·클링 같은 영상 AI에 붙여 넣어요</span></div>'}).join("")}
+$("s4").addEventListener("click",e=>{const b=e.target.closest("[data-vcp]");if(b)copy($("vp"+b.dataset.vcp).value,"영상 프롬프트를 복사했어요")});
 /* ===== 단계 탭 ===== */
-const TABS={s1:"persona",s2:"competitors",s3:"usp"};
+const TABS={s1:"persona",s2:"competitors",s3:"usp",s4:"video"};
 function showTab(id){Object.keys(TABS).forEach(k=>{$(k).hidden=k!=id;const b=document.querySelector('nav [data-tab="'+k+'"]');if(b){if(k==id)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}});
- if(location.hash!="#"+TABS[id])history.replaceState(null,"","#"+TABS[id]);if(id=="s2")drawComp();if(id=="s3")drawUsp();scrollTo(0,0)}
+ if(location.hash!="#"+TABS[id])history.replaceState(null,"","#"+TABS[id]);if(id=="s2")drawComp();if(id=="s3")drawUsp();if(id=="s4")drawVideo();scrollTo(0,0)}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){e.preventDefault();showTab(t.dataset.tab)}});
 addEventListener("hashchange",()=>{const id=Object.keys(TABS).find(k=>"#"+TABS[k]==location.hash);if(id)showTab(id)});
 
