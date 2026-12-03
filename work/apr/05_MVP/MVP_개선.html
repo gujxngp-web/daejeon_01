@@ -90,6 +90,8 @@ nav button small{font-size:10px;margin-left:3px}
 .mk .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mk .src a{font-size:12px;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;text-decoration:none}
 .mk .src a:hover{border-color:var(--tx)}
 .err{color:var(--pain);font-size:12px;margin-top:4px}
+.pbox{margin:0 0 12px;font-size:12px}.pbox summary{cursor:pointer;color:var(--sub);font-weight:600}.pbox textarea{width:100%;height:220px;margin-top:6px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;background:var(--panel);color:var(--tx)}
+.mk .pbox{margin:8px 0 0}
 details.raw{margin-top:14px;font-size:12px;color:var(--sub)}details.raw summary{cursor:pointer}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;z-index:50;display:none;max-width:260px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;display:none;z-index:60}
@@ -177,7 +179,7 @@ function draw(){
  const pain=side("pain"),wow=side("wow"),src=a.sources||[];
  let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta">분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 막대 길이 = '+esc(a.basis||"근거 수")+' · 작은 글씨 = 근거 등급(데이터/해석/가설)</div></div>'+
  '<div class="tools"><button type="button" id="cpP">이 제품 다시 분석 프롬프트 복사</button><button type="button" id="dlJ">분석 파일 저장</button>'+(BUILTIN.some(b=>norm(keyOf(b))==norm(keyOf(a)))&&!MY.some(b=>norm(keyOf(b))==norm(keyOf(a)))?'':'<button type="button" id="delA">이 분석 지우기</button>')+'</div></div>'+
- '<div class="grid"><div class="panel"><h3>고객이 아파하는 말 vs 반한 말</h3>'+
+ '<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(a.brand,a.product))+'</textarea></details>'+'<div class="grid"><div class="panel"><h3>고객이 아파하는 말 vs 반한 말</h3>'+
  '<div class="pf" role="group" aria-label="퍼소나로 거르기"><button type="button" data-per="" aria-pressed="'+(!pers)+'">모든 퍼소나</button>'+P.map(p=>'<button type="button" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'">'+esc(p.id+" "+p.name)+'</button>').join("")+'</div>'+
  '<div class="bal"><div class="side l"><h4><span>− 페인 포인트 '+pain.length+'</span></h4>'+pain.map(k=>row(k,"pain")).join("")+'</div><div class="side r"><h4><span>+ 와우 포인트 '+wow.length+'</span></h4>'+wow.map(k=>row(k,"wow")).join("")+'</div></div>'+
  '<div class="axisnote"><span>← 길수록 많이 나온 불만</span><span>'+(pers?esc(pers)+'와 관계없는 키워드는 흐리게':'키워드를 누르면 오른쪽에 근거가 나와요')+'</span><span>많이 나온 칭찬 →</span></div>'+
@@ -191,7 +193,7 @@ function draw(){
  '<p>'+src.map(s=>esc(s.id)+' '+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name))).join("<br>")+(BUILTIN.includes(a)?'<br>기본 분석 원천: '+SRC_DOC:'')+'</p></details>';
  $("view").innerHTML=o;
  drawDet(a,K.find(k=>k.k==ST.kw)||pain[0]||wow[0]);
- $("cpP").onclick=()=>copy(promptFor(a.brand,a.product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요");
+ $("cpP").onclick=()=>copy(promptFor(a.brand,a.product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
  $("dlJ").onclick=()=>dl(keyOf(a).replace(/[\\/:*?"<>|\s]/g,"_")+"_리뷰분석.json",JSON.stringify(a,null,1));
  if($("delA"))$("delA").onclick=()=>{const keep=MY.slice();MY=MY.filter(b=>norm(keyOf(b))!=norm(keyOf(a)));store.set("analyses",MY);draw();toast("분석을 지웠어요","되돌리기",()=>{MY=keep;store.set("analyses",MY);draw()})};
 }
@@ -234,11 +236,11 @@ function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeU
  $("view").innerHTML='<div class="rh"><div><h2>'+esc(brand||"브랜드")+' <span>·</span> '+esc(product||"제품명")+'</h2><div class="meta">아직 분석이 없어요. Claude 채팅으로 분석해서 결과를 붙여 넣으면 키워드 화면이 만들어져요.</div></div></div>'+
  (ok?'':'<p class="err">"브랜드 - 제품명" 처럼 가운데에 - 를 넣어 주세요. 예: 아누아 - 어성초 77 토너</p>')+
  '<div class="grid"><div class="panel mk"><h3>분석 만들기</h3><ol>'+
- '<li><b>프롬프트 복사</b> — 퍼소나 분석 스킬(master_prompt)의 리뷰 분석·페인포인트 딥다이브 단계만 뽑은 프롬프트예요.<div style="margin-top:6px"><button type="button" class="dark" id="cpP"'+(ok?"":" disabled")+'>분석 프롬프트 복사</button></div></li>'+
+ '<li><b>프롬프트 복사</b> — 퍼소나 분석 스킬(master_prompt)의 리뷰 분석·페인포인트 딥다이브 단계만 뽑은 프롬프트예요.<div style="margin-top:6px"><button type="button" class="dark" id="cpP"'+(ok?"":" disabled")+'>분석 프롬프트 복사</button></div>'+(ok?'<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(brand,product))+'</textarea></details>':'')+'</li>'+
  '<li><b>Claude 채팅에 붙여 넣기</b> — 웹 검색을 켜 두면 Claude가 리뷰를 직접 찾아요. 리뷰를 직접 모았다면 프롬프트 뒤에 같이 붙여 넣어요.<div class="src">'+(ok?[["아마존 리뷰","https://www.amazon.com/s?k="+e],["Ulta","https://www.ulta.com/search?search="+e],["Reddit","https://www.reddit.com/search/?q="+e],["틱톡","https://www.tiktok.com/search/video?q="+e+"%20review"]].map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join(""):"")+'</div></li>'+
  '<li><b>결과 붙여 넣기</b> — Claude가 준 JSON을 그대로 붙여 넣고 저장해요.<textarea id="pj" placeholder="{ &quot;brand&quot;: ... }" aria-label="분석 결과 JSON"></textarea><div id="pe" class="err"></div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="dark" id="svA">저장하고 키워드로 보기</button><label style="font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:6px 12px;cursor:pointer">분석 파일 불러오기<input type="file" id="ldA" accept=".json" hidden></label></div></li></ol></div>'+
  '<div class="panel"><h3>이렇게 보여요</h3><p class="empty">왼쪽은 불만(페인), 오른쪽은 칭찬(와우) 키워드예요. 막대가 길수록 많이 나온 말이고, 퍼소나를 고르면 그 퍼소나 얘기만 진하게 남아요. 아래 줄은 고객 여정 단계별로 어떤 키워드가 나오는지 보여 줘요.</p><p class="empty">예시는 위 "분석 있음"의 <b>메디큐브 - 제로 모공패드</b>를 눌러 보세요.</p></div></div>';
- if(ok)$("cpP").onclick=()=>copy(promptFor(brand,product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요");
+ if(ok)$("cpP").onclick=()=>copy(promptFor(brand,product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
  $("svA").onclick=()=>addAnalysis($("pj").value,{brand,product});
  $("ldA").onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addAnalysis(r.result,{brand,product});r.readAsText(f,"utf-8");this.value=""}}
 function addAnalysis(txt,fb){const pe=$("pe");try{
@@ -252,7 +254,10 @@ function addAnalysis(txt,fb){const pe=$("pe");try{
 }catch(e){if(pe)pe.textContent=typeof e=="string"?e:"JSON 형식이 맞지 않아요. 따옴표·쉼표가 빠졌는지 확인해 주세요. ("+e.message+")"}}
 
 /* ===== 공통 ===== */
-function copy(t,m){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(m),()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast(m)}catch(e){toast("복사하지 못했어요")}ta.remove()})}
+function copy(t,m,box){let ok=false;const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
+ try{ok=document.execCommand("copy")}catch(e){}ta.remove();if(ok){toast(m);return}
+ const fail=()=>{if(box){const d=$(box);d.open=true;const x=d.querySelector("textarea");x.focus();x.select();toast("자동 복사가 막혀 있어요. 선택된 글을 Ctrl+C (폰은 길게 눌러 복사) 하세요")}else toast("복사하지 못했어요")};
+ try{navigator.clipboard.writeText(t).then(()=>toast(m),fail)}catch(e){fail()}}
 function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $("sf").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;const a=find(q);ST.cur=a?keyOf(a):q;ST.per="";ST.kw="";save();draw()};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){ST.cur=g.dataset.go;ST.per="";ST.kw="";save();draw();return}
