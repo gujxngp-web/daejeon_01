@@ -1,10 +1,10 @@
 # 저장소에 저장한 분석 결과 JSON을 MVP_개선.html 안에 넣어요. (2026-12-03)
-# 사용법: python3 work/apr/05_MVP/mvp_build/embed_results.py
-#  - 04_퍼소나/*.json 중 keywords 가 있는 것 → 1단계 리뷰 분석 (페이지를 열면 자동으로 추가)
-#  - 02_경쟁사조사/*.json 중 cells 와 brand·product 가 있는 것 → 2단계 경쟁사 체크
+# 사용법: python3 work/MVP_kr/03_MVP/build/embed_results.py
+#  - 02_분석결과/*.json 중 keywords 가 있는 것 → 1단계 리뷰 분석 (페이지를 열면 자동으로 추가)
+#  - 02_분석결과/*.json 중 cells 와 brand·product 가 있는 것 → 2단계 경쟁사 체크
 import json, os, re, hashlib
-APR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-PAGE = os.path.join(APR, '05_MVP', 'MVP_개선.html')
+APR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # work/MVP_kr
+PAGE = os.path.join(APR, '03_MVP', 'MVP_개선.html')
 
 def load(folder, key):
     out, d = [], os.path.join(APR, folder)
@@ -21,7 +21,7 @@ def load(folder, key):
         out.append(o)
     return out
 
-repo = {'voc': load('04_퍼소나', 'keywords'), 'chk': load('02_경쟁사조사', 'cells')}
+repo = {'voc': load('02_분석결과', 'keywords'), 'chk': load('02_분석결과', 'cells')}
 js = json.dumps(repo, ensure_ascii=False).replace('</', '<\\/').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 html = open(PAGE, encoding='utf-8').read()
 new, n = re.subn(r'/\*__REPO_START__\*/.*?/\*__REPO_END__\*/', lambda m: '/*__REPO_START__*/const REPO=' + js + ';/*__REPO_END__*/', html, flags=re.S)

@@ -9,8 +9,8 @@ description: MVP_개선 2단계용. 우리 제품의 핵심 와우 키워드를 
 `| 다시: 메디힐-화잘먹, 마몽드-흡수` 가 붙으면 그 칸만 다시 확인하고 나머지는 기존 파일 값을 그대로 둔다.
 
 ## 1. 우리 핵심 와우 키워드 찾기
-- `work/apr/04_퍼소나/*.json` 중 brand·product 가 같은 파일의 keywords 에서 type=wow 의 core 를 모은다 (같은 core 는 하나로, 세부 표현 k 는 괄호로).
-- 없으면 `work/apr/05_MVP/MVP_개선.html` 안 기본 분석을 본다. 그래도 없으면 "1단계 분석이 먼저 필요해요"라고 보고하고 멈춘다.
+- `work/MVP_kr/02_분석결과/*.json` 중 brand·product 가 같은 파일의 keywords 에서 type=wow 의 core 를 모은다 (같은 core 는 하나로, 세부 표현 k 는 괄호로).
+- 없으면 `work/MVP_kr/03_MVP/MVP_개선.html` 안 기본 분석을 본다. 그래도 없으면 "1단계 분석이 먼저 필요해요"라고 보고하고 멈춘다.
 
 ## 2. 경쟁사 광고 보기 (WebSearch·WebFetch)
 - 경쟁사마다 메타 광고 라이브러리(국가: 시장), 틱톡, 자사몰·올리브영 상세페이지에서 최근 광고·상세 첫 화면을 최대 10건 본다.
@@ -21,7 +21,7 @@ description: MVP_개선 2단계용. 우리 제품의 핵심 와우 키워드를 
 - 첫 3초 훅(문제 공감, 결과 먼저, 질문, 감각 (텍스처·ASMR), 인물 (후기·크리에이터), 실험·증명, 반전, 기타)을 "감각 3건, 인물 2건" 형식으로 센다.
 
 ## 3. 저장
-- 파일: `work/apr/02_경쟁사조사/<브랜드><제품(띄어쓰기 없이)>_키워드_경쟁사광고_체크.json` (같은 제품이면 덮어쓴다. 예전 내용은 git 에 남는다)
+- 파일: `work/MVP_kr/02_분석결과/<브랜드><제품(띄어쓰기 없이)>_키워드_경쟁사광고_체크.json` (같은 제품이면 덮어쓴다. 예전 내용은 git 에 남는다)
 - 형식:
 ```json
 {"brand":"","product":"","market":"한국","date":"YYYY-MM-DD",
@@ -35,7 +35,7 @@ description: MVP_개선 2단계용. 우리 제품의 핵심 와우 키워드를 
 - cells: counts 가 있으면 건수>0 → true, 0 → false. 못 봤으면 null.
 
 ## 4. 페이지에 넣고 올리기
-1. `python3 work/apr/05_MVP/mvp_build/embed_results.py`
-2. `work/apr/HANDOFF.md` 에 한 일·다음 할 일 3줄.
-3. 민감정보 검사 → 바꾼 파일만 커밋(`apr: <브랜드> <제품> 경쟁사 키워드 체크`) → 지금 브랜치에 push.
+1. `python3 work/MVP_kr/03_MVP/build/embed_results.py`
+2. `work/MVP_kr/HANDOFF.md` 에 한 일·다음 할 일 3줄.
+3. 민감정보 검사 → 바꾼 파일만 커밋(`MVP_kr: <브랜드> <제품> 경쟁사 키워드 체크`) → 지금 브랜치에 push.
 4. 채팅에는 JSON을 붙이지 않고 3줄로 보고: 저장한 파일 / 핵심 한 줄(어느 키워드가 빈자리인지) / 다음 할 일.
