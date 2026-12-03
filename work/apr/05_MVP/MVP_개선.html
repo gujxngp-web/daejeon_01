@@ -89,6 +89,10 @@ nav button small{font-size:10px;margin-left:3px}
 .mk textarea{width:100%;min-height:120px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;background:var(--bg)}
 .mk .src{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mk .src a{font-size:12px;border:1px solid var(--ln);border-radius:999px;padding:2px 10px;text-decoration:none}
 .mk .src a:hover{border-color:var(--tx)}
+.mkt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin:0 0 8px}.mkt select{font-size:12px;border:1px solid var(--ln);border-radius:6px;padding:3px 6px;background:var(--panel)}.mkt span:first-child{font-weight:700;color:var(--tx)}
+.saved small{opacity:.6;font-size:10.5px}
+.other{font-size:13px;background:var(--hl);border-radius:8px;padding:8px 12px;margin:0 0 12px}.other button{margin-left:6px;font-size:12px;padding:2px 10px}
+.note{font-size:12px;color:var(--sub)}
 .err{color:var(--pain);font-size:12px;margin-top:4px}
 .pbox{margin:0 0 12px;font-size:12px}.pbox summary{cursor:pointer;color:var(--sub);font-weight:600}.pbox textarea{width:100%;height:220px;margin-top:6px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;background:var(--panel);color:var(--tx)}
 .mk .pbox{margin:8px 0 0}
@@ -105,6 +109,7 @@ footer{margin:28px 0;font-size:12px;color:var(--sub)}
 <nav aria-label="작업 단계"><button aria-current="step">1 퍼소나</button><button disabled title="다음에 만들어요">2 경쟁사<small>준비 중</small></button><button disabled>3 USP<small>준비 중</small></button><button disabled>4 영상 기획<small>준비 중</small></button><button disabled>5 성과<small>준비 중</small></button></nav></div></header>
 <main class="wrap">
  <form class="search" id="sf" role="search"><label class="sr" for="q">브랜드 - 제품명</label><input id="q" list="ql" placeholder="브랜드 - 제품명 (예: 메디큐브 - 제로 모공패드)" autocomplete="off"><datalist id="ql"></datalist><button class="dark">리뷰 분석 보기</button></form>
+ <div class="mkt" id="mkt"></div>
  <div class="saved" id="saved"></div>
  <section id="view"></section>
  <footer>공개 자료로 만든 학습용 MVP예요. 조사한 회사와 관계없어요. 퍼소나 이름은 이야기용 가명이에요.</footer>
@@ -116,7 +121,7 @@ footer{margin:28px 0;font-size:12px;color:var(--sub)}
 const STG=["문제 자각","탐색","비교·의심","구매","첫 사용","재구매·추천"];
 const SRC_DOC="04_퍼소나/메디큐브_미국유럽_리뷰분석_퍼소나_고객여정_자료.md";
 const BUILTIN=[
-{brand:"메디큐브",product:"제로 모공패드",date:"2026-11-18",basis:"2차 자료 근거 수 (리뷰 건수 아님)",
+{brand:"메디큐브",product:"제로 모공패드",market:"미국·유럽",channel:"Ulta·Amazon·TikTok Shop·Reddit·매체 리뷰",date:"2026-11-18",basis:"2차 자료 근거 수 (리뷰 건수 아님)",
  sources:[{id:"S1",name:"리뷰분석 자료 2장 (Ulta·Amazon·Reddit·매체 리뷰 요지)",url:""},{id:"S2",name:"TikTok Shop US 판매 지표 (FastMoss·beBOLD)",url:""},{id:"S3",name:"Ulta 제품 평점 표 (2026-11-18)",url:"https://www.ulta.com/brand/medicube"},{id:"S4",name:"03_고객여정지도_v2 (퍼소나 이탈)",url:""}],
  personas:[
   {id:"P1",name:"케일리",one:"틱톡 바이럴 쇼퍼 · 미국 Gen Z (추정)",tension:"틱톡에서 본 결과를 바로 얻고 싶지만, 너무 많이 보여서 '과장 아냐?' 의심이 든다",grade:"해석"},
@@ -136,7 +141,7 @@ const BUILTIN=[
   {k:"기대보다 별로",type:"pain",n:2,per:["P1"],stage:"재구매·추천",grade:"해석",quote:"TikTok Shop 4.8 vs Ulta 4.0(217건) 평점 차이 — 원인은 [가설]",src:["S2","S3"],hook:"'2주는 써 보세요' 기대치 맞추기"},
   {k:"리퀴드 토너 선호",type:"pain",n:1,per:["P3","P2"],stage:"재구매·추천",grade:"데이터",quote:"일회용 패드보다 리퀴드 토너를 원해서 떠남",src:["S1","S4"],hook:"패드 한 장 = 토너+화장솜 비교"},
   {k:"퍼징? 트러블?",type:"pain",n:1,per:["P3"],stage:"첫 사용",grade:"데이터",quote:"퍼징인지 트러블인지 헷갈렸다는 Reddit 후기 1건 (n=1)",src:["S1","S4"],hook:"2주 차 체크리스트 숏폼"}]},
-{brand:"메디큐브",product:"콜라겐 젤리크림",date:"2026-11-18",basis:"2차 자료 근거 수 (리뷰 건수 아님)",
+{brand:"메디큐브",product:"콜라겐 젤리크림",market:"미국·유럽",channel:"Ulta·Amazon·Reddit",date:"2026-11-18",basis:"2차 자료 근거 수 (리뷰 건수 아님)",
  sources:[{id:"S1",name:"리뷰분석 자료 2·3장",url:""},{id:"S3",name:"Ulta 제품 평점 표 — Collagen Niacinamide Jelly Cream 3.7 (132건)",url:"https://www.ulta.com/brand/medicube"}],
  personas:[
   {id:"P2",name:"레이첼",one:"글래스 스킨 루틴러 · 건성·복합성",tension:"통통하고 촉촉한 광채를 원하지만, 강한 향 때문에 매일 쓰기가 망설여진다",grade:"해석"},
@@ -153,12 +158,21 @@ const BUILTIN=[
 const store={get(k){try{return JSON.parse(localStorage.getItem("v2_"+k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem("v2_"+k,JSON.stringify(v))}catch(e){}}};
 let MY=store.get("analyses")||[];           // 내가 붙여 넣은 분석
 let ST=store.get("state")||{cur:"메디큐브 - 제로 모공패드",per:"",kw:""};
+// 리뷰 기준: 시장 + 어디 리뷰를 볼지 (기본: 한국 · 자사몰)
+const MK={"한국":{src:["자사몰만","자사몰 + 올리브영·네이버·쿠팡","자사몰 + 국내 채널 + 리뷰 앱(화해 등)"]},"미국·유럽":{src:["Amazon·Ulta·TikTok Shop·Reddit","자사몰(공식몰)만"]}};
+ST.mk=ST.mk&&MK[ST.mk.market]?ST.mk:{market:"한국",src:0};
+const mkOf=a=>a.market||"미국·유럽";
+const srcName=()=>MK[ST.mk.market].src[ST.mk.src]||MK[ST.mk.market].src[0];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const keyOf=a=>a.brand.trim()+" - "+a.product.trim();
+const idOf=a=>norm(keyOf(a))+"|"+mkOf(a);
 const norm=s=>String(s||"").toLowerCase().replace(/[\s\-–—_·]/g,"");
-function all(){const m={};BUILTIN.forEach(a=>m[norm(keyOf(a))]=a);MY.forEach(a=>m[norm(keyOf(a))]=a);return Object.values(m)}
-function find(q){const n=norm(q),tk=String(q||"").split(/[\s\-–—]+/).map(norm).filter(Boolean);return all().find(a=>norm(keyOf(a))==n)||all().find(a=>n&&norm(keyOf(a)).indexOf(n)>=0)||(tk.length?all().find(a=>tk.every(t=>norm(keyOf(a)).indexOf(t)>=0)):null)}
+function all(){const m={};BUILTIN.forEach(a=>m[idOf(a)]=a);MY.forEach(a=>m[idOf(a)]=a);return Object.values(m)}
+function findAll(q){const n=norm(q),tk=String(q||"").split(/[\s\-–—]+/).map(norm).filter(Boolean),A=all();
+ let L=A.filter(a=>norm(keyOf(a))==n);if(!L.length)L=A.filter(a=>n&&norm(keyOf(a)).indexOf(n)>=0);if(!L.length&&tk.length)L=A.filter(a=>tk.every(t=>norm(keyOf(a)).indexOf(t)>=0));return L}
+function find(q){const L=findAll(q);return L.find(a=>mkOf(a)==ST.mk.market)||null}
+function findOther(q){const L=findAll(q);return L.find(a=>mkOf(a)!=ST.mk.market)||null}
 function toast(m,act,fn){const el=$("toast");el.textContent=m;if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{el.style.display="none";fn()};el.appendChild(b)}el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",act?6000:2000)}
 function save(){store.set("state",ST)}
 function parseQ(q){const p=q.split(/\s+[-–—]\s+|\s*[-–—]\s*/);return{brand:(p[0]||"").trim(),product:(p.slice(1).join(" ")||"").trim()}}
@@ -167,7 +181,10 @@ function parseQ(q){const p=q.split(/\s+[-–—]\s+|\s*[-–—]\s*/);return{bra
 function draw(){
  const A=all();
  $("ql").innerHTML=A.map(a=>'<option value="'+esc(keyOf(a))+'">').join("");
- $("saved").innerHTML='<span>분석 있음</span>'+A.map(a=>'<button type="button" data-go="'+esc(keyOf(a))+'" aria-pressed="'+(norm(keyOf(a))==norm(ST.cur))+'">'+esc(keyOf(a))+'</button>').join("");
+ $("saved").innerHTML='<span>분석 있음</span>'+A.map(a=>'<button type="button" data-go="'+esc(keyOf(a))+'" data-gm="'+esc(mkOf(a))+'" aria-pressed="'+(norm(keyOf(a))==norm(ST.cur)&&mkOf(a)==ST.mk.market)+'">'+esc(keyOf(a))+' <small>'+esc(mkOf(a))+'</small></button>').join("");
+ $("mkt").innerHTML='<span>리뷰 기준</span><select id="mMarket" aria-label="시장">'+Object.keys(MK).map(m=>'<option'+(m==ST.mk.market?" selected":"")+'>'+m+'</option>').join("")+'</select><select id="mSrc" aria-label="어디 리뷰를 볼지">'+MK[ST.mk.market].src.map((s,i)=>'<option value="'+i+'"'+(i==ST.mk.src?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select><span class="note">분석 프롬프트와 화면이 이 기준으로 바뀌어요</span>';
+ $("mMarket").onchange=function(){ST.mk={market:this.value,src:0};ST.per="";ST.kw="";save();draw()};
+ $("mSrc").onchange=function(){ST.mk.src=+this.value;save();draw()};
  const a=find(ST.cur);$("q").value=ST.cur;
  if(!a){drawMake(ST.cur);return}
  const P=a.personas||[],K=a.keywords||[],pers=ST.per&&P.some(p=>p.id==ST.per)?ST.per:"";
@@ -177,8 +194,8 @@ function draw(){
  const row=(k,t)=>{const w=Math.max(6,(+k.n||1)/mx*100),lab='<span class="lab">'+esc(k.k)+'<span class="g">'+esc(k.grade||"")+'</span></span>',bar='<span class="bar"><i style="width:'+w+'%"></i></span>',n='<span class="n">'+esc(k.n)+'</span>';
   return'<button type="button" class="row'+(on(k)?"":" dim")+'" data-k="'+esc(k.k)+'" aria-pressed="'+(ST.kw==k.k)+'" aria-label="'+(t=="pain"?"페인":"와우")+' '+esc(k.k)+', 근거 '+esc(k.n)+'">'+(t=="pain"?lab+bar+n:n+bar+lab)+'</button>'};
  const pain=side("pain"),wow=side("wow"),src=a.sources||[];
- let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta">분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 막대 길이 = '+esc(a.basis||"근거 수")+' · 작은 글씨 = 근거 등급(데이터/해석/가설)</div></div>'+
- '<div class="tools"><button type="button" id="cpP">이 제품 다시 분석 프롬프트 복사</button><button type="button" id="dlJ">분석 파일 저장</button>'+(BUILTIN.some(b=>norm(keyOf(b))==norm(keyOf(a)))&&!MY.some(b=>norm(keyOf(b))==norm(keyOf(a)))?'':'<button type="button" id="delA">이 분석 지우기</button>')+'</div></div>'+
+ let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta"><b>기준 '+esc(mkOf(a))+' · '+esc(a.channel||"채널 못 찾음")+'</b> · 분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 막대 길이 = '+esc(a.basis||"근거 수")+' · 작은 글씨 = 근거 등급(데이터/해석/가설)</div></div>'+
+ '<div class="tools"><button type="button" id="cpP">이 제품 다시 분석 프롬프트 복사</button><button type="button" id="dlJ">분석 파일 저장</button>'+(BUILTIN.some(b=>idOf(b)==idOf(a))&&!MY.some(b=>idOf(b)==idOf(a))?'':'<button type="button" id="delA">이 분석 지우기</button>')+'</div></div>'+
  '<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(a.brand,a.product))+'</textarea></details>'+'<div class="grid"><div class="panel"><h3>고객이 아파하는 말 vs 반한 말</h3>'+
  '<div class="pf" role="group" aria-label="퍼소나로 거르기"><button type="button" data-per="" aria-pressed="'+(!pers)+'">모든 퍼소나</button>'+P.map(p=>'<button type="button" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'">'+esc(p.id+" "+p.name)+'</button>').join("")+'</div>'+
  '<div class="bal"><div class="side l"><h4><span>− 페인 포인트 '+pain.length+'</span></h4>'+pain.map(k=>row(k,"pain")).join("")+'</div><div class="side r"><h4><span>+ 와우 포인트 '+wow.length+'</span></h4>'+wow.map(k=>row(k,"wow")).join("")+'</div></div>'+
@@ -195,7 +212,7 @@ function draw(){
  drawDet(a,K.find(k=>k.k==ST.kw)||pain[0]||wow[0]);
  $("cpP").onclick=()=>copy(promptFor(a.brand,a.product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
  $("dlJ").onclick=()=>dl(keyOf(a).replace(/[\\/:*?"<>|\s]/g,"_")+"_리뷰분석.json",JSON.stringify(a,null,1));
- if($("delA"))$("delA").onclick=()=>{const keep=MY.slice();MY=MY.filter(b=>norm(keyOf(b))!=norm(keyOf(a)));store.set("analyses",MY);draw();toast("분석을 지웠어요","되돌리기",()=>{MY=keep;store.set("analyses",MY);draw()})};
+ if($("delA"))$("delA").onclick=()=>{const keep=MY.slice();MY=MY.filter(b=>idOf(b)!=idOf(a));store.set("analyses",MY);draw();toast("분석을 지웠어요","되돌리기",()=>{MY=keep;store.set("analyses",MY);draw()})};
 }
 function drawDet(a,k){const el=$("det");if(!k){el.innerHTML='<div class="empty">키워드가 없어요.</div>';return}
  const src=(k.src||[]).map(id=>(a.sources||[]).find(s=>s.id==id)).filter(Boolean),pn=(k.per||[]).map(id=>{const p=(a.personas||[]).find(x=>x.id==id);return p?p.id+" "+p.name:id});
@@ -211,8 +228,14 @@ function promptFor(brand,product){return`# 역할
 # 대상
 - 브랜드: ${brand}
 - 제품: ${product}
-- 시장: 미국·유럽 / 채널: Amazon, Ulta, TikTok Shop, Sephora, Reddit(r/AsianBeauty, r/SkincareAddiction, r/koreanskincare)
-- 데이터: 웹 검색이 되면 위 채널의 리뷰를 직접 찾아서 쓰고, 안 되면 내가 붙여 넣는 리뷰만 써.
+${ST.mk.market=="한국"?`- 시장: 한국 (한국어 리뷰)
+- 리뷰 기준: ${srcName()}
+- 자사몰 = ${brand} 공식 온라인몰. 자사몰 상품 상세의 리뷰(별점·포토 리뷰·피부 타입/고민 옵션)를 가장 먼저 봐.${ST.mk.src>0?`
+- 함께 볼 국내 채널: 올리브영, 네이버 스마트스토어·네이버 쇼핑, 쿠팡${ST.mk.src>1?", 화해":""} (자사몰과 따로 세고, 채널 이름을 출처에 적어)`:""}`:`- 시장: 미국·유럽
+- 리뷰 기준: ${srcName()}${ST.mk.src==1?`
+- 자사몰 = ${brand} 미국·유럽 공식 온라인몰 리뷰만 봐.`:`
+- 채널: Amazon, Ulta, TikTok Shop, Sephora, Reddit(r/AsianBeauty, r/SkincareAddiction, r/koreanskincare)`}`}
+- 데이터: 웹 검색이 되면 위 기준의 리뷰를 직접 찾아서 쓰고, 안 되면 내가 붙여 넣는 리뷰만 써.
 
 # 규칙 (꼭 지키기)
 1. 모든 키워드에 근거 등급: 데이터(원천에서 직접 확인) / 해석(데이터 기반 추론) / 가설(데이터 없음).
@@ -221,6 +244,8 @@ function promptFor(brand,product){return`# 역할
 4. 키워드는 2~8글자 짧은 한국어 (예: "에센셜오일·향", "첫 사용부터 결과").
 5. 퍼소나는 행동·상황으로 정의하고 이름은 가명. tension 은 "~하고 싶지만 ~때문에 ~하다".
 6. 의약적 효능 표현(치료·재생 등) 금지.
+7. 자사몰 리뷰는 적립금·체험단 때문에 좋은 말 쪽으로 치우칠 수 있어. 별점 1~3점 리뷰를 먼저 따로 보고, 체험단·협찬·적립금 표시 리뷰는 빼거나 따로 세서 basis 에 적어.
+8. 리뷰에 피부 타입·고민·나이대 옵션이 있으면 퍼소나를 나눌 때 그걸 근거로 써.
 
 # 할 일
 - 페인 포인트(불만·이탈 이유) 5~8개, 와우 포인트(반한 점·구매 이유) 5~8개
@@ -228,16 +253,19 @@ function promptFor(brand,product){return`# 역할
 - 키워드마다 광고 첫 3초 아이디어 한 줄
 
 # 출력: 아래 JSON 하나만 (설명 없이, 코드블록 하나)
-{"brand":"${brand}","product":"${product}","date":"YYYY-MM-DD","basis":"무엇을 셌는지",
+{"brand":"${brand}","product":"${product}","market":"${ST.mk.market}","channel":"${srcName()}","date":"YYYY-MM-DD","basis":"무엇을 셌는지",
 "sources":[{"id":"S1","name":"출처 이름","url":"https://..."}],
 "personas":[{"id":"P1","name":"가명","one":"한 줄 정의","tension":"~하고 싶지만 ~때문에 ~하다","grade":"데이터|해석|가설"}],
 "keywords":[{"k":"짧은 키워드","type":"pain 또는 wow","n":3,"per":["P1"],"stage":"${STG.join("|")} 중 하나","grade":"데이터|해석|가설","quote":"한 줄 요지","src":["S1"],"hook":"광고 첫 3초 아이디어"}]}`}
-function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeURIComponent(brand+" "+product);
- $("view").innerHTML='<div class="rh"><div><h2>'+esc(brand||"브랜드")+' <span>·</span> '+esc(product||"제품명")+'</h2><div class="meta">아직 분석이 없어요. Claude 채팅으로 분석해서 결과를 붙여 넣으면 키워드 화면이 만들어져요.</div></div></div>'+
+function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeURIComponent(brand+" "+product),ot=findOther(q),kr=ST.mk.market=="한국";
+ const links=kr?[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" 공식몰 "+product+" 리뷰")],["올리브영","https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query="+e],["네이버 쇼핑","https://search.shopping.naver.com/search/all?query="+e],["쿠팡","https://www.coupang.com/np/search?q="+e]]
+  :[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" official site "+product+" reviews")],["아마존 리뷰","https://www.amazon.com/s?k="+e],["Ulta","https://www.ulta.com/search?search="+e],["Reddit","https://www.reddit.com/search/?q="+e],["틱톡","https://www.tiktok.com/search/video?q="+e+"%20review"]];
+ $("view").innerHTML='<div class="rh"><div><h2>'+esc(brand||"브랜드")+' <span>·</span> '+esc(product||"제품명")+'</h2><div class="meta"><b>기준 '+esc(ST.mk.market)+' · '+esc(srcName())+'</b> · 아직 이 기준의 분석이 없어요. Claude 채팅으로 분석해서 결과를 붙여 넣으면 키워드 화면이 만들어져요.</div></div></div>'+
+ (ot?'<p class="other">'+esc(mkOf(ot))+' 기준 분석은 있어요. <button type="button" data-go="'+esc(keyOf(ot))+'" data-gm="'+esc(mkOf(ot))+'">'+esc(mkOf(ot))+' 분석 보기</button></p>':'')+
  (ok?'':'<p class="err">"브랜드 - 제품명" 처럼 가운데에 - 를 넣어 주세요. 예: 아누아 - 어성초 77 토너</p>')+
  '<div class="grid"><div class="panel mk"><h3>분석 만들기</h3><ol>'+
  '<li><b>프롬프트 복사</b> — 퍼소나 분석 스킬(master_prompt)의 리뷰 분석·페인포인트 딥다이브 단계만 뽑은 프롬프트예요.<div style="margin-top:6px"><button type="button" class="dark" id="cpP"'+(ok?"":" disabled")+'>분석 프롬프트 복사</button></div>'+(ok?'<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(brand,product))+'</textarea></details>':'')+'</li>'+
- '<li><b>Claude 채팅에 붙여 넣기</b> — 웹 검색을 켜 두면 Claude가 리뷰를 직접 찾아요. 리뷰를 직접 모았다면 프롬프트 뒤에 같이 붙여 넣어요.<div class="src">'+(ok?[["아마존 리뷰","https://www.amazon.com/s?k="+e],["Ulta","https://www.ulta.com/search?search="+e],["Reddit","https://www.reddit.com/search/?q="+e],["틱톡","https://www.tiktok.com/search/video?q="+e+"%20review"]].map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join(""):"")+'</div></li>'+
+ '<li><b>Claude 채팅에 붙여 넣기</b> — 웹 검색을 켜 두면 Claude가 리뷰를 직접 찾아요. 리뷰를 직접 모았다면 프롬프트 뒤에 같이 붙여 넣어요.<div class="src">'+(ok?links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join(""):"")+'</div></li>'+
  '<li><b>결과 붙여 넣기</b> — Claude가 준 JSON을 그대로 붙여 넣고 저장해요.<textarea id="pj" placeholder="{ &quot;brand&quot;: ... }" aria-label="분석 결과 JSON"></textarea><div id="pe" class="err"></div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="dark" id="svA">저장하고 키워드로 보기</button><label style="font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:6px 12px;cursor:pointer">분석 파일 불러오기<input type="file" id="ldA" accept=".json" hidden></label></div></li></ol></div>'+
  '<div class="panel"><h3>이렇게 보여요</h3><p class="empty">왼쪽은 불만(페인), 오른쪽은 칭찬(와우) 키워드예요. 막대가 길수록 많이 나온 말이고, 퍼소나를 고르면 그 퍼소나 얘기만 진하게 남아요. 아래 줄은 고객 여정 단계별로 어떤 키워드가 나오는지 보여 줘요.</p><p class="empty">예시는 위 "분석 있음"의 <b>메디큐브 - 제로 모공패드</b>를 눌러 보세요.</p></div></div>';
  if(ok)$("cpP").onclick=()=>copy(promptFor(brand,product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
@@ -245,12 +273,12 @@ function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeU
  $("ldA").onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addAnalysis(r.result,{brand,product});r.readAsText(f,"utf-8");this.value=""}}
 function addAnalysis(txt,fb){const pe=$("pe");try{
  const m=String(txt).match(/\{[\s\S]*\}/);if(!m)throw"JSON을 찾지 못했어요. Claude 답에서 { 로 시작하는 부분을 통째로 붙여 넣어 주세요.";
- const a=JSON.parse(m[0]);a.brand=a.brand||fb.brand;a.product=a.product||fb.product;
+ const a=JSON.parse(m[0]);a.brand=a.brand||fb.brand;a.product=a.product||fb.product;a.market=MK[a.market]?a.market:ST.mk.market;a.channel=a.channel||srcName();
  if(!a.brand||!a.product)throw"brand, product 가 비어 있어요.";
  if(!Array.isArray(a.keywords)||!a.keywords.length)throw"keywords 가 비어 있어요.";
  a.keywords=a.keywords.filter(k=>k&&k.k).map(k=>({...k,type:k.type=="wow"?"wow":"pain",n:+k.n||1,per:Array.isArray(k.per)?k.per:[],src:Array.isArray(k.src)?k.src:[],stage:STG.includes(k.stage)?k.stage:""}));
  a.personas=Array.isArray(a.personas)?a.personas:[];a.sources=Array.isArray(a.sources)?a.sources:[];
- MY=MY.filter(b=>norm(keyOf(b))!=norm(keyOf(a)));MY.unshift(a);store.set("analyses",MY);ST.cur=keyOf(a);ST.per="";ST.kw="";save();draw();toast("분석을 저장했어요")
+ MY=MY.filter(b=>idOf(b)!=idOf(a));MY.unshift(a);store.set("analyses",MY);ST.cur=keyOf(a);ST.mk.market=a.market;ST.per="";ST.kw="";save();draw();toast("분석을 저장했어요")
 }catch(e){if(pe)pe.textContent=typeof e=="string"?e:"JSON 형식이 맞지 않아요. 따옴표·쉼표가 빠졌는지 확인해 주세요. ("+e.message+")"}}
 
 /* ===== 공통 ===== */
@@ -260,7 +288,7 @@ function copy(t,m,box){let ok=false;const ta=document.createElement("textarea");
  try{navigator.clipboard.writeText(t).then(()=>toast(m),fail)}catch(e){fail()}}
 function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $("sf").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;const a=find(q);ST.cur=a?keyOf(a):q;ST.per="";ST.kw="";save();draw()};
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){ST.cur=g.dataset.go;ST.per="";ST.kw="";save();draw();return}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){ST.cur=g.dataset.go;if(g.dataset.gm&&MK[g.dataset.gm]&&g.dataset.gm!=ST.mk.market)ST.mk={market:g.dataset.gm,src:0};ST.per="";ST.kw="";save();draw();return}
  const p=e.target.closest("[data-per]");if(p&&$("view").contains(p)){ST.per=ST.per==p.dataset.per?"":p.dataset.per;save();draw();return}
  const k=e.target.closest("[data-k]");if(k){ST.kw=k.dataset.k;save();const a=find(ST.cur);document.querySelectorAll('.row').forEach(r=>r.setAttribute("aria-pressed",r.dataset.k==ST.kw));drawDet(a,a.keywords.find(x=>x.k==ST.kw))}});
 /* 마우스를 올리면 근거 요약 */
