@@ -20,5 +20,6 @@
 ## 공통 메모 (파일 1개 = 사실 1개)
 
 - 화면(HTML) 디자인은 저장소 안 `.claude/skills/frontend-design` 스킬을 따른다 (2026-12-03 설치)
-- 움직임·제스처·애플 느낌 화면은 `.claude/skills/apple-design` 스킬도 함께 본다 (2026-12-03 설치, 원본: emilkowalski/skills, 실제 파일은 `.agents/skills/apple-design`)
+- 움직임·제스처·애플 느낌 화면은 `.claude/skills/apple-design` 스킬도 함께 본다 (2026-12-03 설치, 원본: emilkowalski/skills)
+- 설치한 스킬 파일(설치 기록 `skills-lock.json` 포함)은 바로가기 말고 실제 파일로 `.claude/skills/` 안에 둔다 (2026-12-03 요청)
 - [일하는 방식](working-style.md) — 노트북을 닫아도 폰·클라우드에서 이어지게, 기억은 저장소 안에 둔다
