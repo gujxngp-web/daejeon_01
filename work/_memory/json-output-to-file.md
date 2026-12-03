@@ -10,4 +10,5 @@ updated: 2026-12-03
   - 리뷰 VOC(1단계) → `work/apr/04_퍼소나/*.json` (keywords 포함)
   - 경쟁사 키워드 체크(2단계) → `work/apr/02_경쟁사조사/*.json` (brand·product·market·cells·evidence·hooks)
 - 저장한 뒤 `python3 work/apr/05_MVP/mvp_build/embed_results.py` 를 돌려 MVP_개선.html 안에 넣고 같이 커밋한다. 사용자는 페이지만 열면 된다.
+- 2단계 아래 '원래 경쟁사 탭'은 `embed_legacy_comp.py` 로 넣는다 (tpl.html·mvp.html 자료를 고치면 다시 돌림).
 - 우리 브랜드는 경쟁사 칸에 넣지 않는다 (페이지도 자동으로 뺀다).
