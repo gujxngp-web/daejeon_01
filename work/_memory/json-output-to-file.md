@@ -12,3 +12,4 @@ updated: 2026-12-03
 - 저장한 뒤 `python3 work/apr/05_MVP/mvp_build/embed_results.py` 를 돌려 MVP_개선.html 안에 넣고 같이 커밋한다. 사용자는 페이지만 열면 된다.
 - 2단계 아래 '원래 경쟁사 탭'은 `embed_legacy_comp.py` 로 넣는다 (tpl.html·mvp.html 자료를 고치면 다시 돌림).
 - 우리 브랜드는 경쟁사 칸에 넣지 않는다 (페이지도 자동으로 뺀다).
+- 사용자는 Claude Console(API)에 따로 돈 내는 걸 원하지 않는다 (2026-12-03). 페이지에서 API를 직접 부르지 않고, 페이지 버튼은 Claude Code 한 줄 명령(`/competitor-check`, `/review-analysis`)을 복사하게 한다.
