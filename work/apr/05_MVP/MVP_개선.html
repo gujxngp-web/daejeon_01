@@ -152,9 +152,9 @@ section[hidden]{display:none}
 .srch{margin:10px 0 4px}.srch .pick{margin-top:6px}.slinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:8px}.slinks a{display:block;background:var(--fill);border-radius:10px;padding:7px 10px;text-decoration:none}.slinks b{display:block;font-size:13px;color:var(--blue)}.slinks span{font-size:11px;color:var(--sub)}.ins3{margin-top:14px;background:var(--fill);border-radius:12px;padding:10px 14px}.ins3 h4{margin:0 0 4px;font-size:14px}.ins3 ul{margin:0;padding-left:18px;font-size:13px;line-height:1.8}.wc{margin-right:8px;font-weight:600}.wc small{font-weight:400;color:var(--sub)}
 /* 3 USP */
 .tip{position:relative;cursor:help;border-bottom:1px dotted currentColor;outline:0}
-.tipb{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:230px;padding:10px 12px;border-radius:12px;background:rgba(29,29,31,.92);color:#f5f5f7;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 28px rgba(0,0,0,.22);font-size:12px;font-weight:400;line-height:1.5;text-align:left;white-space:normal;pointer-events:none;
+.tipb{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:260px;padding:14px 16px;border-radius:14px;background:var(--panel);color:var(--tx);box-shadow:0 0 0 .5px var(--ln),0 12px 36px rgba(0,0,0,.18);font-size:14px;font-weight:400;line-height:1.6;letter-spacing:-.01em;text-align:left;white-space:normal;pointer-events:none;
  opacity:0;transform:translateY(8px) scale(.94);transform-origin:20px 100%;transition:opacity .16s ease,transform .16s ease}
-.tipb b{display:block;font-size:13px;margin-bottom:3px;color:#fff}
+.tipb b{display:block;font-size:15px;font-weight:700;margin-bottom:4px;color:var(--blue)}
 .tip:hover .tipb,.tip:focus .tipb{opacity:1;transform:none;transition:opacity .22s ease,transform .38s cubic-bezier(.34,1.56,.64,1)}
 .wts label:nth-child(n+3) .tipb{left:auto;right:0;transform-origin:calc(100% - 20px) 100%}
 @media(prefers-reduced-motion:reduce){.tipb,.tip:hover .tipb{transition:opacity .15s;transform:none}}
@@ -827,12 +827,15 @@ function drawVideo(){M=uModel();$("vSrc").textContent=M.title;const L=Object.key
  if(!L.length){$("vL").innerHTML='<div class="panel"><p class="empty">아직 확정한 훅이 없어요. 3단계에서 훅을 쓰고 "이 훅으로 확정"을 눌러 주세요.</p><button type="button" data-tab="s3">3단계로</button></div>';return}
  $("vL").innerHTML=L.map((k,i)=>{const p=k.split("§"),pe=p.pop(),id=p.pop(),u=uOf(id),v=UH[k],P=M.PER.find(x=>x.id==pe)||{id:pe,name:""};if(!u)return"";
   const pr=(u.proof[1]||[])[0]||"",prod=M.PROD[0][0],S=[["0~3초 · 훅",v.txt+(v.type?" ("+v.type+")":"")],["3~10초 · USP",u.name+" — "+u.ko],["10~15초 · 행동","제품 패키지 클로즈업 + '"+(M.a?M.a.brand+" ":"")+prod+"' 자막"]];
-  const pmt="세로 9:16, 15초 숏폼 광고 영상.\n대상: "+P.id+" "+P.name+"\n제품: "+M.title+"\n0~3초 첫 자막: \""+v.txt+"\" ("+(v.type||"훅 유형 자유")+")\n3~10초: "+u.name+"를 보여 주기. 참고: "+u.ko+(pr?" / 근거: "+pr:"")+"\n10~15초: 제품 클로즈업과 제품명 자막.\n규칙: 의학적 효과처럼 말하지 않기, 실제 사람 얼굴·실제 후기를 지어내지 않기, 자연광 셀피 톤.";
+  const T=v.type||"",SC={"문제 공감":"고민이 드러나는 순간(예: 오후에 들뜬 화장을 거울로 확인하는 얼굴)","결과 먼저":"사용 후 정돈된 피부 결이 보이는 클로즈업","질문":"거울 앞에서 망설이며 제품을 바라보는 순간","감각 (텍스처·ASMR)":"패드의 촉촉한 결과 물기가 보이는 손끝 클로즈업","인물 (후기·크리에이터)":"화장대 앞에서 카메라를 보며 말하려는 인물","실험·증명":"양쪽 볼을 나란히 비교하는 클로즈업","반전":"예상과 다른 결과를 보여 주기 직전의 얼굴"}[T]||"훅 문장이 바로 떠오르는 순간",who=P.name?P.name.replace(/\s*\S+$/,""):"20대 여성";
+  const img="[첫 장면 이미지]\n장면: "+who+" 인물의 "+SC+"이다. 제품은 이름 없는 흰 패드로 보여 준다.\n빛: 창가의 부드러운 아침 자연광이 피부 결을 살린다.\n구도: 세로 9:16. 인물·제품은 화면 아래 3분의 2, 위쪽 3분의 1은 첫 자막 \""+v.txt+"\"를 넣을 빈 공간으로 비운다.\n색: 따뜻한 아이보리 바탕에 작은 포인트 색 하나만 쓴다.\n금지: 글자, 실제 브랜드 로고, 실제 제품 포장, 과장된 피부 보정은 그리지 않는다.";
+  const vid="[영상 만들기 — 위 이미지를 첫 프레임으로]\n길이·비율: 15초, 세로 9:16, 자연광 셀피 톤.\n0~3초 (훅 · "+(T||"유형 자유")+"): 첫 프레임에서 시작. "+SC+". 자막 \""+v.txt+"\".\n3~10초 (USP): "+u.name+"를 보여 준다. 참고 후기: "+u.ko+(pr?" (근거: "+pr+")":"")+". 카메라는 천천히 다가간다.\n10~15초 (행동): 제품 클로즈업, 자막 '"+(M.a?M.a.brand+" ":"")+prod+"'.\n소리: 잔잔한 배경음 + 패드 닦는 소리.\n금지: 의학적 효과 표현, 지어낸 후기·수치, 실제 인물 얼굴 흉내.";
+  const pmt=img+"\n\n"+vid;
   return'<div class="panel"><div class="note">'+esc(P.id+" "+P.name)+' · '+esc(u.name)+'</div><div class="uq">“'+esc(v.txt)+'”</div>'+
   '<div class="sc3">'+S.map(s=>'<div><small>'+esc(s[0])+'</small>'+esc(s[1])+'</div>').join("")+'</div>'+
-  '<details style="margin-top:12px"><summary class="note">AI 영상 프롬프트 보기</summary><textarea class="ta" readonly rows="7" id="vp'+i+'">'+esc(pmt)+'</textarea></details>'+
-  '<button type="button" class="dark" style="margin-top:10px" data-vcp="'+i+'">영상 프롬프트 복사</button> <span class="note">Sora·Veo·클링 같은 영상 AI에 붙여 넣어요</span></div>'}).join("")}
-$("s4").addEventListener("click",e=>{const b=e.target.closest("[data-vcp]");if(b)copy($("vp"+b.dataset.vcp).value,"영상 프롬프트를 복사했어요")});
+  '<details style="margin-top:12px"><summary class="note">프롬프트 보기</summary><textarea class="ta" readonly rows="7" id="vi'+i+'">'+esc(img)+'</textarea><textarea class="ta" readonly rows="8" id="vv'+i+'" style="margin-top:8px">'+esc(vid)+'</textarea></details>'+
+  '<button type="button" class="dark" style="margin-top:10px" data-vcp="vi'+i+'">① 첫 장면 이미지 프롬프트 복사</button> <button type="button" class="dark" style="margin-top:10px" data-vcp="vv'+i+'">② 영상 프롬프트 복사</button><div class="note" style="margin-top:6px">①로 첫 장면 이미지를 만든 뒤, 그 이미지와 ②를 영상 AI에 넣어요. 구성은 kv.md 프롬프트 형식(장면·빛·구도·색·금지)을 따랐어요.</div></div>'}).join("")}
+$("s4").addEventListener("click",e=>{const b=e.target.closest("[data-vcp]");if(b)copy($(b.dataset.vcp).value,"프롬프트를 복사했어요")});
 /* ===== 단계 탭 ===== */
 const TABS={s1:"persona",s2:"competitors",s3:"usp",s4:"video"};
 function showTab(id){Object.keys(TABS).forEach(k=>{$(k).hidden=k!=id;const b=document.querySelector('nav [data-tab="'+k+'"]');if(b){if(k==id)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}});
