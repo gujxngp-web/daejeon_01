@@ -723,8 +723,8 @@ const TABS={s1:"persona",s2:"competitors",s3:"usp",s4:"video",s5:"result"};
 const drw=$("drw"),scrim=$("scrim");function dSet(o){drw.classList.toggle("on",o);scrim.classList.toggle("on",o);if(o){scrim.hidden=false;drw.inert=false;const m=uModel();$("dSrc").textContent=m.title;drw.querySelector("[aria-current]")?.focus()}else{drw.inert=true;setTimeout(()=>{if(!drw.classList.contains("on"))scrim.hidden=true},300)}$("dOpen").setAttribute("aria-expanded",o)}
 $("dOpen").onclick=()=>dSet(true);$("dClose").onclick=()=>{dSet(false);$("dOpen").focus()};scrim.onclick=()=>dSet(false);addEventListener("keydown",e=>{if(e.key=="Escape"&&drw.classList.contains("on")){dSet(false);$("dOpen").focus()}});
 drw.addEventListener("click",e=>{if(e.target.closest("[data-tab]"))dSet(false)});
-/* 마우스가 왼쪽 끝 → 다음 단계, 오른쪽 끝 → 이전 단계 (사용자 요청 방향). 반대로 하려면 EDGE_NEXT="r" */
-const EDGE_NEXT="l",STEPS=["s1","s2","s3","s4","s5"],SN={s1:"퍼소나",s2:"경쟁사",s3:"USP",s4:"AI 영상",s5:"성과"};let CUR="s1";
+/* 마우스가 오른쪽 끝 → 다음 단계, 왼쪽 끝 → 이전 단계. 반대로 하려면 EDGE_NEXT="l" */
+const EDGE_NEXT="r",STEPS=["s1","s2","s3","s4","s5"],SN={s1:"퍼소나",s2:"경쟁사",s3:"USP",s4:"AI 영상",s5:"성과"};let CUR="s1";
 function edgeSet(){const i=STEPS.indexOf(CUR),nx=STEPS[i+1],pv=STEPS[i-1],N=EDGE_NEXT=="l"?$("edgeL"):$("edgeR"),P=EDGE_NEXT=="l"?$("edgeR"):$("edgeL");
  N.dataset.go=nx||"";N.innerHTML=nx?'<small>다음</small><b>'+(EDGE_NEXT=="l"?"←":"→")+'</b>'+(STEPS.indexOf(nx)+1)+" "+SN[nx]:"";P.dataset.go=pv||"";P.innerHTML=pv?'<small>이전</small><b>'+(EDGE_NEXT=="l"?"→":"←")+'</b>'+(STEPS.indexOf(pv)+1)+" "+SN[pv]:""}
 addEventListener("mousemove",e=>{const w=innerWidth,open=drw.classList.contains("on");$("edgeL").classList.toggle("on",!open&&!!$("edgeL").dataset.go&&e.clientX<90);$("edgeR").classList.toggle("on",!open&&!!$("edgeR").dataset.go&&e.clientX>w-90)});
