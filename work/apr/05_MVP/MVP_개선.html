@@ -93,6 +93,13 @@ nav button small{font-size:10px;margin-left:3px}
 .saved small{opacity:.6;font-size:10.5px}
 .other{font-size:13px;background:var(--hl);border-radius:8px;padding:8px 12px;margin:0 0 12px}.other button{margin-left:6px;font-size:12px;padding:2px 10px}
 .note{font-size:12px;color:var(--sub)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.hs{background:var(--panel);border:1px solid var(--ln);border-radius:12px;padding:12px 16px;min-width:0}.hs>b{font-size:12px}.hs.pain>b{color:var(--pain)}.hs.wow>b{color:var(--wow)}
+.hs>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-top:4px}
+.hw{border:0;background:none;padding:0;font-weight:800;letter-spacing:-.5px;line-height:1.2;border-radius:6px}.hw.pain{color:var(--pain)}.hw.wow{color:var(--wow)}.hw small{font-size:12px;font-weight:600;color:var(--sub);margin-left:3px}.hw:hover{text-decoration:underline}
+.panel h3 .note{font-weight:500}
+.subs{margin:10px 0 0;padding-left:18px;font-size:13px}.subs li{margin:0 0 10px}.subs .tag{margin-left:4px}.subs .hook{margin-top:6px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
 .err{color:var(--pain);font-size:12px;margin-top:4px}
 .pbox{margin:0 0 12px;font-size:12px}.pbox summary{cursor:pointer;color:var(--sub);font-weight:600}.pbox textarea{width:100%;height:220px;margin-top:6px;border:1px solid var(--ln);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;background:var(--panel);color:var(--tx)}
 .mk .pbox{margin:8px 0 0}
@@ -129,30 +136,30 @@ const BUILTIN=[
   {id:"P4",name:"소피",one:"민감 피부 신중파 · 홍조·로사세아",tension:"순하게 각질을 정리하고 싶지만, 패드 마찰과 자극 후기 때문에 시작을 망설인다",grade:"가설"},
   {id:"P2",name:"레이첼",one:"글래스 스킨 루틴러 · 건성·복합성",tension:"촉촉한 광채 루틴을 원하지만, 향과 패드 형태가 내 루틴에 맞을지 모른다",grade:"가설"}],
  keywords:[
-  {k:"첫 사용부터 결과",type:"wow",n:2,per:["P1","P3"],stage:"첫 사용",grade:"데이터",quote:"첫 사용부터 좁쌀·피부결이 달라졌다는 후기",src:["S1"],hook:"첫 장 쓰기 전·후 피부결 클로즈업 (같은 조명·각도)"},
-  {k:"촉촉한 각질 제거",type:"wow",n:2,per:["P3","P2"],stage:"첫 사용",grade:"데이터",quote:"건조하게 하지 않는 가장 촉촉한 토너패드라는 평",src:["S1"],hook:"닦은 뒤 당김 없는 볼을 손등으로 눌러 보기"},
-  {k:"민감 피부도 격일 OK",type:"wow",n:1,per:["P4"],stage:"첫 사용",grade:"데이터",quote:"민감 피부도 격일로 쓸 수 있었다는 후기",src:["S1"],hook:"민감 피부 격일 루틴 캘린더"},
-  {k:"많이 팔린 패드",type:"wow",n:3,per:["P1","P3"],stage:"탐색",grade:"데이터",quote:"TikTok Shop 28~29만 개 판매, 평점 4.8(리뷰 1.49만)",src:["S2"],hook:"\"틱톡이 다 산 그 패드\" + 판매 수 자막"},
-  {k:"가성비",type:"wow",n:2,per:["P1","P2"],stage:"구매",grade:"데이터",quote:"실판매가 약 $23, 이 가격엔 못 이긴다는 평",src:["S1","S2"],hook:"장당 가격 계산 카드"},
-  {k:"수상 이력",type:"wow",n:1,per:["P3"],stage:"비교·의심",grade:"데이터",quote:"2026 코스모폴리탄 독자 선정상",src:["S2"],hook:"수상 배지를 첫 3초 화면 구석에"},
-  {k:"에센셜오일·향",type:"pain",n:2,per:["P3","P4","P2"],stage:"비교·의심",grade:"데이터",quote:"에센셜오일이 들어 있어 무향을 원하는 사람이 떠남",src:["S1","S4"],hook:"성분표를 먼저 보여 주고 '이건 들어 있어요' 솔직하게"},
-  {k:"패드 마찰 자극",type:"pain",n:1,per:["P4"],stage:"첫 사용",grade:"데이터",quote:"로사세아 피부는 패드 마찰로 더 예민해졌다는 후기",src:["S1"],hook:"문지르지 않고 '올려 두기' 사용법"},
-  {k:"과대광고 피로",type:"pain",n:2,per:["P1"],stage:"비교·의심",grade:"데이터",quote:"\"hyped up too much?\", 틱톡에 너무 많이 보인다는 반응 (브랜드 전체)",src:["S1"],hook:"광고 같지 않은 1주 차 솔직 후기"},
-  {k:"기대보다 별로",type:"pain",n:2,per:["P1"],stage:"재구매·추천",grade:"해석",quote:"TikTok Shop 4.8 vs Ulta 4.0(217건) 평점 차이 — 원인은 [가설]",src:["S2","S3"],hook:"'2주는 써 보세요' 기대치 맞추기"},
-  {k:"리퀴드 토너 선호",type:"pain",n:1,per:["P3","P2"],stage:"재구매·추천",grade:"데이터",quote:"일회용 패드보다 리퀴드 토너를 원해서 떠남",src:["S1","S4"],hook:"패드 한 장 = 토너+화장솜 비교"},
-  {k:"퍼징? 트러블?",type:"pain",n:1,per:["P3"],stage:"첫 사용",grade:"데이터",quote:"퍼징인지 트러블인지 헷갈렸다는 Reddit 후기 1건 (n=1)",src:["S1","S4"],hook:"2주 차 체크리스트 숏폼"}]},
+  {k:"첫 사용부터 결과",core:"즉각 효과",type:"wow",n:2,per:["P1","P3"],stage:"첫 사용",grade:"데이터",quote:"첫 사용부터 좁쌀·피부결이 달라졌다는 후기",src:["S1"],hook:"첫 장 쓰기 전·후 피부결 클로즈업 (같은 조명·각도)"},
+  {k:"촉촉한 각질 제거",core:"촉촉함",type:"wow",n:2,per:["P3","P2"],stage:"첫 사용",grade:"데이터",quote:"건조하게 하지 않는 가장 촉촉한 토너패드라는 평",src:["S1"],hook:"닦은 뒤 당김 없는 볼을 손등으로 눌러 보기"},
+  {k:"민감 피부도 격일 OK",core:"저자극",type:"wow",n:1,per:["P4"],stage:"첫 사용",grade:"데이터",quote:"민감 피부도 격일로 쓸 수 있었다는 후기",src:["S1"],hook:"민감 피부 격일 루틴 캘린더"},
+  {k:"많이 팔린 패드",core:"인기",type:"wow",n:3,per:["P1","P3"],stage:"탐색",grade:"데이터",quote:"TikTok Shop 28~29만 개 판매, 평점 4.8(리뷰 1.49만)",src:["S2"],hook:"\"틱톡이 다 산 그 패드\" + 판매 수 자막"},
+  {k:"가성비",core:"가성비",type:"wow",n:2,per:["P1","P2"],stage:"구매",grade:"데이터",quote:"실판매가 약 $23, 이 가격엔 못 이긴다는 평",src:["S1","S2"],hook:"장당 가격 계산 카드"},
+  {k:"수상 이력",core:"인기",type:"wow",n:1,per:["P3"],stage:"비교·의심",grade:"데이터",quote:"2026 코스모폴리탄 독자 선정상",src:["S2"],hook:"수상 배지를 첫 3초 화면 구석에"},
+  {k:"에센셜오일·향",core:"향",type:"pain",n:2,per:["P3","P4","P2"],stage:"비교·의심",grade:"데이터",quote:"에센셜오일이 들어 있어 무향을 원하는 사람이 떠남",src:["S1","S4"],hook:"성분표를 먼저 보여 주고 '이건 들어 있어요' 솔직하게"},
+  {k:"패드 마찰 자극",core:"자극",type:"pain",n:1,per:["P4"],stage:"첫 사용",grade:"데이터",quote:"로사세아 피부는 패드 마찰로 더 예민해졌다는 후기",src:["S1"],hook:"문지르지 않고 '올려 두기' 사용법"},
+  {k:"과대광고 피로",core:"과대광고",type:"pain",n:2,per:["P1"],stage:"비교·의심",grade:"데이터",quote:"\"hyped up too much?\", 틱톡에 너무 많이 보인다는 반응 (브랜드 전체)",src:["S1"],hook:"광고 같지 않은 1주 차 솔직 후기"},
+  {k:"기대보다 별로",core:"기대 이하",type:"pain",n:2,per:["P1"],stage:"재구매·추천",grade:"해석",quote:"TikTok Shop 4.8 vs Ulta 4.0(217건) 평점 차이 — 원인은 [가설]",src:["S2","S3"],hook:"'2주는 써 보세요' 기대치 맞추기"},
+  {k:"리퀴드 토너 선호",core:"패드 형태",type:"pain",n:1,per:["P3","P2"],stage:"재구매·추천",grade:"데이터",quote:"일회용 패드보다 리퀴드 토너를 원해서 떠남",src:["S1","S4"],hook:"패드 한 장 = 토너+화장솜 비교"},
+  {k:"퍼징? 트러블?",core:"자극",type:"pain",n:1,per:["P3"],stage:"첫 사용",grade:"데이터",quote:"퍼징인지 트러블인지 헷갈렸다는 Reddit 후기 1건 (n=1)",src:["S1","S4"],hook:"2주 차 체크리스트 숏폼"}]},
 {brand:"메디큐브",product:"콜라겐 젤리크림",market:"미국·유럽",channel:"Ulta·Amazon·Reddit",date:"2026-11-18",basis:"2차 자료 근거 수 (리뷰 건수 아님)",
  sources:[{id:"S1",name:"리뷰분석 자료 2·3장",url:""},{id:"S3",name:"Ulta 제품 평점 표 — Collagen Niacinamide Jelly Cream 3.7 (132건)",url:"https://www.ulta.com/brand/medicube"}],
  personas:[
   {id:"P2",name:"레이첼",one:"글래스 스킨 루틴러 · 건성·복합성",tension:"통통하고 촉촉한 광채를 원하지만, 강한 향 때문에 매일 쓰기가 망설여진다",grade:"해석"},
   {id:"P1",name:"케일리",one:"틱톡 바이럴 쇼퍼",tension:"틱톡에서 본 광채를 바로 원하지만, 텍스처가 끈적하면 금방 안 쓴다",grade:"가설"}],
  keywords:[
-  {k:"통통·촉촉",type:"wow",n:2,per:["P2"],stage:"첫 사용",grade:"데이터",quote:"통통하고 촉촉해졌다, 건성에 좋다(아마존 요약)",src:["S1"],hook:"바른 직후 볼을 눌렀다 떼는 탄력 클로즈업"},
-  {k:"광채·칭찬",type:"wow",n:1,per:["P2","P1"],stage:"재구매·추천",grade:"데이터",quote:"광채가 나서 칭찬받았다는 후기",src:["S1"],hook:"'피부 뭐 했어?' 들은 순간 재연"},
-  {k:"가성비",type:"wow",n:1,per:["P1"],stage:"구매",grade:"데이터",quote:"Ulta $15~22 가격대",src:["S3"],hook:"가격 자막 한 줄"},
-  {k:"향이 강함",type:"pain",n:2,per:["P2"],stage:"첫 사용",grade:"데이터",quote:"향이 너무 강하고 트러블이 났다는 후기",src:["S1"],hook:"향 정보를 광고에서 먼저 밝히기"},
-  {k:"끈적 vs 실키",type:"pain",n:1,per:["P1","P2"],stage:"첫 사용",grade:"데이터",quote:"실키하다 vs 끈적하다, 텍스처 호불호",src:["S1"],hook:"손등 텍스처 테스트 3초"},
-  {k:"Ulta 평점 3.7",type:"pain",n:1,per:["P2"],stage:"비교·의심",grade:"데이터",quote:"Ulta 3.7점(132건) — 낮은 이유는 [가설]",src:["S3"],hook:"저점 리뷰 이유를 먼저 답하는 FAQ형"}]}];
+  {k:"통통·촉촉",core:"보습",type:"wow",n:2,per:["P2"],stage:"첫 사용",grade:"데이터",quote:"통통하고 촉촉해졌다, 건성에 좋다(아마존 요약)",src:["S1"],hook:"바른 직후 볼을 눌렀다 떼는 탄력 클로즈업"},
+  {k:"광채·칭찬",core:"광채",type:"wow",n:1,per:["P2","P1"],stage:"재구매·추천",grade:"데이터",quote:"광채가 나서 칭찬받았다는 후기",src:["S1"],hook:"'피부 뭐 했어?' 들은 순간 재연"},
+  {k:"가성비",core:"가성비",type:"wow",n:1,per:["P1"],stage:"구매",grade:"데이터",quote:"Ulta $15~22 가격대",src:["S3"],hook:"가격 자막 한 줄"},
+  {k:"향이 강함",core:"향",type:"pain",n:2,per:["P2"],stage:"첫 사용",grade:"데이터",quote:"향이 너무 강하고 트러블이 났다는 후기",src:["S1"],hook:"향 정보를 광고에서 먼저 밝히기"},
+  {k:"끈적 vs 실키",core:"끈적임",type:"pain",n:1,per:["P1","P2"],stage:"첫 사용",grade:"데이터",quote:"실키하다 vs 끈적하다, 텍스처 호불호",src:["S1"],hook:"손등 텍스처 테스트 3초"},
+  {k:"Ulta 평점 3.7",core:"낮은 평점",type:"pain",n:1,per:["P2"],stage:"비교·의심",grade:"데이터",quote:"Ulta 3.7점(132건) — 낮은 이유는 [가설]",src:["S3"],hook:"저점 리뷰 이유를 먼저 답하는 FAQ형"}]}];
 
 /* ===== 저장 ===== */
 const store={get(k){try{return JSON.parse(localStorage.getItem("v2_"+k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem("v2_"+k,JSON.stringify(v))}catch(e){}}};
@@ -188,38 +195,45 @@ function draw(){
  const a=find(ST.cur);$("q").value=ST.cur;
  if(!a){drawMake(ST.cur);return}
  const P=a.personas||[],K=a.keywords||[],pers=ST.per&&P.some(p=>p.id==ST.per)?ST.per:"";
- const on=k=>!pers||(k.per||[]).indexOf(pers)>=0;
- const mx=Math.max(1,...K.map(k=>+k.n||1));
- const side=t=>K.filter(k=>k.type==t).sort((x,y)=>(on(y)-on(x))||((+y.n||0)-(+x.n||0)));
- const row=(k,t)=>{const w=Math.max(6,(+k.n||1)/mx*100),lab='<span class="lab">'+esc(k.k)+'<span class="g">'+esc(k.grade||"")+'</span></span>',bar='<span class="bar"><i style="width:'+w+'%"></i></span>',n='<span class="n">'+esc(k.n)+'</span>';
-  return'<button type="button" class="row'+(on(k)?"":" dim")+'" data-k="'+esc(k.k)+'" aria-pressed="'+(ST.kw==k.k)+'" aria-label="'+(t=="pain"?"페인":"와우")+' '+esc(k.k)+', 근거 '+esc(k.n)+'">'+(t=="pain"?lab+bar+n:n+bar+lab)+'</button>'};
+ const G=groups(K),on=g=>!pers||g.per.indexOf(pers)>=0;
+ const mx=Math.max(1,...G.map(g=>g.n));
+ const side=t=>G.filter(g=>g.type==t).sort((x,y)=>(on(y)-on(x))||(y.n-x.n));
+ const row=(g,t)=>{const w=Math.max(6,g.n/mx*100),lab='<span class="lab">'+esc(g.core)+(g.items.length>1?'<span class="g">세부 '+g.items.length+'</span>':'')+'</span>',bar='<span class="bar"><i style="width:'+w+'%"></i></span>',n='<span class="n">'+g.n+'</span>';
+  return'<button type="button" class="row'+(on(g)?"":" dim")+'" data-k="'+esc(g.id)+'" aria-pressed="'+(ST.kw==g.id)+'" aria-label="'+(t=="pain"?"페인":"와우")+' '+esc(g.core)+', 근거 '+g.n+'">'+(t=="pain"?lab+bar+n:n+bar+lab)+'</button>'};
  const pain=side("pain"),wow=side("wow"),src=a.sources||[];
- let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta"><b>기준 '+esc(mkOf(a))+' · '+esc(a.channel||"채널 못 찾음")+'</b> · 분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 막대 길이 = '+esc(a.basis||"근거 수")+' · 작은 글씨 = 근거 등급(데이터/해석/가설)</div></div>'+
+ const top=(L)=>{const T=L.filter(on).slice(0,3),m=Math.max(1,...T.map(g=>g.n));return T.map(g=>'<button type="button" class="hw '+g.type+'" data-k="'+esc(g.id)+'" style="font-size:'+(18+Math.round(g.n/m*14))+'px">'+esc(g.core)+'<small>'+g.n+'</small></button>').join("")||'<span class="empty">없음</span>'};
+ let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta"><b>기준 '+esc(mkOf(a))+' · '+esc(a.channel||"채널 못 찾음")+'</b> · 분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 숫자 = '+esc(a.basis||"근거 수")+'</div></div>'+
  '<div class="tools"><button type="button" id="cpP">이 제품 다시 분석 프롬프트 복사</button><button type="button" id="dlJ">분석 파일 저장</button>'+(BUILTIN.some(b=>idOf(b)==idOf(a))&&!MY.some(b=>idOf(b)==idOf(a))?'':'<button type="button" id="delA">이 분석 지우기</button>')+'</div></div>'+
- '<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(a.brand,a.product))+'</textarea></details>'+'<div class="grid"><div class="panel"><h3>고객이 아파하는 말 vs 반한 말</h3>'+
+ '<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(a.brand,a.product))+'</textarea></details>'+
  '<div class="pf" role="group" aria-label="퍼소나로 거르기"><button type="button" data-per="" aria-pressed="'+(!pers)+'">모든 퍼소나</button>'+P.map(p=>'<button type="button" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'">'+esc(p.id+" "+p.name)+'</button>').join("")+'</div>'+
- '<div class="bal"><div class="side l"><h4><span>− 페인 포인트 '+pain.length+'</span></h4>'+pain.map(k=>row(k,"pain")).join("")+'</div><div class="side r"><h4><span>+ 와우 포인트 '+wow.length+'</span></h4>'+wow.map(k=>row(k,"wow")).join("")+'</div></div>'+
- '<div class="axisnote"><span>← 길수록 많이 나온 불만</span><span>'+(pers?esc(pers)+'와 관계없는 키워드는 흐리게':'키워드를 누르면 오른쪽에 근거가 나와요')+'</span><span>많이 나온 칭찬 →</span></div>'+
- '<div class="jr" aria-label="고객 여정 단계별 키워드">'+STG.map(s=>'<div class="st"><b>'+s+'</b>'+K.filter(k=>k.stage==s).map(k=>'<button type="button" class="kc '+(k.type=="pain"?"pain":"wow")+(on(k)?"":" dim")+'" data-k="'+esc(k.k)+'" title="'+esc(k.k)+'">'+esc(k.k)+'</button>').join("")+'</div>').join("")+'</div></div>'+
+ '<div class="hero"><div class="hs pain"><b>− 핵심 페인'+(pers?' · '+esc(pers):'')+'</b><div>'+top(pain)+'</div></div><div class="hs wow"><b>+ 핵심 와우'+(pers?' · '+esc(pers):'')+'</b><div>'+top(wow)+'</div></div></div>'+
+ '<div class="grid"><div class="panel"><h3>핵심 키워드 전체 <span class="note">같은 뜻은 하나로 묶었어요 · 숫자 = 근거 합계</span></h3>'+
+ '<div class="bal"><div class="side l"><h4><span>− 페인 '+pain.length+'</span></h4>'+pain.map(g=>row(g,"pain")).join("")+'</div><div class="side r"><h4><span>+ 와우 '+wow.length+'</span></h4>'+wow.map(g=>row(g,"wow")).join("")+'</div></div>'+
+ '<div class="axisnote"><span>← 길수록 많이 나온 불만</span><span>'+(pers?esc(pers)+'와 관계없는 키워드는 흐리게':'키워드를 누르면 오른쪽에 세부 근거가 나와요')+'</span><span>많이 나온 칭찬 →</span></div>'+
+ '<div class="jr" aria-label="고객 여정 단계별 핵심 키워드">'+STG.map(s=>'<div class="st"><b>'+s+'</b>'+G.filter(g=>g.stages.indexOf(s)>=0).map(g=>'<button type="button" class="kc '+g.type+(on(g)?"":" dim")+'" data-k="'+esc(g.id)+'">'+esc(g.core)+'</button>').join("")+'</div>').join("")+'</div></div>'+
  '<div class="panel det" id="det" aria-live="polite"></div></div>'+
- '<div class="pers">'+P.map(p=>{const pk=K.filter(k=>(k.per||[]).indexOf(p.id)>=0);return'<button type="button" class="pc" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'"><b>'+esc(p.id+" "+p.name)+'</b><div class="one">'+esc(p.one)+' · ['+esc(p.grade||"가설")+']</div><p class="ten">'+esc(p.tension)+'</p>'+
-  pk.filter(k=>k.type=="pain").slice(0,3).map(k=>'<span class="kc pain">'+esc(k.k)+'</span>').join("")+pk.filter(k=>k.type=="wow").slice(0,3).map(k=>'<span class="kc wow">'+esc(k.k)+'</span>').join("")+'</button>'}).join("")+'</div>'+
- '<details class="raw"><summary>표로 보기 · 출처</summary><table style="width:100%;border-collapse:collapse;margin-top:6px">'+
- '<tr><th align=left>구분</th><th align=left>키워드</th><th>근거</th><th align=left>퍼소나</th><th align=left>단계</th><th align=left>등급</th><th align=left>요지</th></tr>'+
- K.map(k=>'<tr><td>'+(k.type=="pain"?"페인":"와우")+'</td><td>'+esc(k.k)+'</td><td align=center>'+esc(k.n)+'</td><td>'+esc((k.per||[]).join(", "))+'</td><td>'+esc(k.stage)+'</td><td>'+esc(k.grade)+'</td><td>'+esc(k.quote)+'</td></tr>').join("")+'</table>'+
+ '<div class="pers">'+P.map(p=>{const pg=G.filter(g=>g.per.indexOf(p.id)>=0).sort((x,y)=>y.n-x.n);return'<button type="button" class="pc" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'"><b>'+esc(p.id+" "+p.name)+'</b><div class="one">'+esc(p.one)+' · ['+esc(p.grade||"가설")+']</div><p class="ten">'+esc(p.tension)+'</p>'+
+  pg.filter(g=>g.type=="pain").slice(0,2).map(g=>'<span class="kc pain">'+esc(g.core)+'</span>').join("")+pg.filter(g=>g.type=="wow").slice(0,2).map(g=>'<span class="kc wow">'+esc(g.core)+'</span>').join("")+'</button>'}).join("")+'</div>'+
+ '<details class="raw"><summary>표로 보기 (세부 키워드) · 출처</summary><table style="width:100%;border-collapse:collapse;margin-top:6px">'+
+ '<tr><th align=left>구분</th><th align=left>핵심</th><th align=left>세부 키워드</th><th>근거</th><th align=left>퍼소나</th><th align=left>단계</th><th align=left>등급</th><th align=left>요지</th></tr>'+
+ K.map(k=>'<tr><td>'+(k.type=="pain"?"페인":"와우")+'</td><td>'+esc(k.core||k.k)+'</td><td>'+esc(k.k)+'</td><td align=center>'+esc(k.n)+'</td><td>'+esc((k.per||[]).join(", "))+'</td><td>'+esc(k.stage)+'</td><td>'+esc(k.grade)+'</td><td>'+esc(k.quote)+'</td></tr>').join("")+'</table>'+
  '<p>'+src.map(s=>esc(s.id)+' '+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name))).join("<br>")+(BUILTIN.includes(a)?'<br>기본 분석 원천: '+SRC_DOC:'')+'</p></details>';
  $("view").innerHTML=o;
- drawDet(a,K.find(k=>k.k==ST.kw)||pain[0]||wow[0]);
+ drawDet(a,G.find(g=>g.id==ST.kw)||pain[0]||wow[0]);
  $("cpP").onclick=()=>copy(promptFor(a.brand,a.product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
  $("dlJ").onclick=()=>dl(keyOf(a).replace(/[\\/:*?"<>|\s]/g,"_")+"_리뷰분석.json",JSON.stringify(a,null,1));
  if($("delA"))$("delA").onclick=()=>{const keep=MY.slice();MY=MY.filter(b=>idOf(b)!=idOf(a));store.set("analyses",MY);draw();toast("분석을 지웠어요","되돌리기",()=>{MY=keep;store.set("analyses",MY);draw()})};
 }
-function drawDet(a,k){const el=$("det");if(!k){el.innerHTML='<div class="empty">키워드가 없어요.</div>';return}
- const src=(k.src||[]).map(id=>(a.sources||[]).find(s=>s.id==id)).filter(Boolean),pn=(k.per||[]).map(id=>{const p=(a.personas||[]).find(x=>x.id==id);return p?p.id+" "+p.name:id});
- el.innerHTML='<span class="tag">'+(k.type=="pain"?"− 페인 포인트":"+ 와우 포인트")+'</span><span class="tag">근거 '+esc(k.n)+'</span><span class="tag">['+esc(k.grade||"가설")+']</span>'+
- '<div class="big '+(k.type=="pain"?"pain":"wow")+'">'+esc(k.k)+'</div>'+
- '<dl><dt>요지</dt><dd>'+esc(k.quote||"못 찾음")+'</dd><dt>퍼소나</dt><dd>'+esc(pn.join(", ")||"—")+'</dd><dt>여정 단계</dt><dd>'+esc(k.stage||"—")+'</dd><dt>출처</dt><dd>'+(src.map(s=>s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name)).join("<br>")||"못 찾음")+'</dd></dl>'+
- (k.hook?'<div class="hook"><small>광고 첫 3초로 쓰면 (아이디어·가정)</small>'+esc(k.hook)+'</div>':"")}
+/* 같은 뜻(core)끼리 묶기: 핵심 키워드 하나 = 세부 키워드 여러 개 */
+function groups(K){const m={};K.forEach(k=>{const c=String(k.core||k.k).trim(),id=k.type+"|"+c;const g=m[id]||(m[id]={id,core:c,type:k.type,n:0,items:[],per:[],stages:[]});
+ g.n+=(+k.n||1);g.items.push(k);(k.per||[]).forEach(p=>{if(g.per.indexOf(p)<0)g.per.push(p)});if(k.stage&&g.stages.indexOf(k.stage)<0)g.stages.push(k.stage)});
+ return Object.values(m).map(g=>{g.items.sort((x,y)=>(+y.n||0)-(+x.n||0));return g})}
+function drawDet(a,g){const el=$("det");if(!g){el.innerHTML='<div class="empty">키워드가 없어요.</div>';return}
+ const pn=g.per.map(id=>{const p=(a.personas||[]).find(x=>x.id==id);return p?p.id+" "+p.name:id});
+ const sn=id=>{const s=(a.sources||[]).find(x=>x.id==id);return s?(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name)):esc(id)};
+ el.innerHTML='<span class="tag">'+(g.type=="pain"?"− 핵심 페인":"+ 핵심 와우")+'</span><span class="tag">근거 합계 '+g.n+'</span>'+
+ '<div class="big '+g.type+'">'+esc(g.core)+'</div><div class="note">'+esc(pn.join(", ")||"퍼소나 없음")+' · '+esc(g.stages.join(", ")||"단계 없음")+'</div>'+
+ '<ol class="subs">'+g.items.map(k=>'<li><b>'+esc(k.k)+'</b> <span class="tag">근거 '+esc(k.n)+'</span><span class="tag">['+esc(k.grade||"가설")+']</span><div>'+esc(k.quote||"요지 못 찾음")+'</div><div class="note">출처: '+((k.src||[]).map(sn).join(", ")||"못 찾음")+'</div>'+(k.hook?'<div class="hook"><small>광고 첫 3초 (아이디어·가정)</small>'+esc(k.hook)+'</div>':'')+'</li>').join("")+'</ol>'}
 
 /* ===== 분석이 없을 때: Claude 채팅용 프롬프트 → 결과 붙여 넣기 ===== */
 function promptFor(brand,product){return`# 역할
@@ -241,14 +255,14 @@ ${ST.mk.market=="한국"?`- 시장: 한국 (한국어 리뷰)
 1. 모든 키워드에 근거 등급: 데이터(원천에서 직접 확인) / 해석(데이터 기반 추론) / 가설(데이터 없음).
 2. 자료에 없는 숫자·가격·후기를 만들지 마. 리뷰 원문을 길게 옮기지 말고 한 줄 요지만.
 3. n 은 실제로 센 근거 수. 무엇을 셌는지 basis 에 적어 (예: "Amazon 리뷰 120건 중 언급 수").
-4. 키워드는 2~8글자 짧은 한국어 (예: "에센셜오일·향", "첫 사용부터 결과").
+4. 키워드는 두 층으로: core = 핵심 키워드 1~2단어(6글자 이내, 예: "향", "자극", "즉각 효과", "가성비") / k = 세부 표현(예: "에센셜오일·향"). 같은 뜻은 같은 core로 묶고, core는 페인·와우 각각 3~5개만 남겨.
 5. 퍼소나는 행동·상황으로 정의하고 이름은 가명. tension 은 "~하고 싶지만 ~때문에 ~하다".
 6. 의약적 효능 표현(치료·재생 등) 금지.
 7. 자사몰 리뷰는 적립금·체험단 때문에 좋은 말 쪽으로 치우칠 수 있어. 별점 1~3점 리뷰를 먼저 따로 보고, 체험단·협찬·적립금 표시 리뷰는 빼거나 따로 세서 basis 에 적어.
 8. 리뷰에 피부 타입·고민·나이대 옵션이 있으면 퍼소나를 나눌 때 그걸 근거로 써.
 
 # 할 일
-- 페인 포인트(불만·이탈 이유) 5~8개, 와우 포인트(반한 점·구매 이유) 5~8개
+- 핵심 페인(불만·이탈 이유) 3~5개, 핵심 와우(반한 점·구매 이유) 3~5개. 각 핵심 아래 세부 표현은 1~3개
 - 퍼소나 2~4개와 각 키워드가 어느 퍼소나·어느 여정 단계 얘기인지
 - 키워드마다 광고 첫 3초 아이디어 한 줄
 
@@ -256,7 +270,7 @@ ${ST.mk.market=="한국"?`- 시장: 한국 (한국어 리뷰)
 {"brand":"${brand}","product":"${product}","market":"${ST.mk.market}","channel":"${srcName()}","date":"YYYY-MM-DD","basis":"무엇을 셌는지",
 "sources":[{"id":"S1","name":"출처 이름","url":"https://..."}],
 "personas":[{"id":"P1","name":"가명","one":"한 줄 정의","tension":"~하고 싶지만 ~때문에 ~하다","grade":"데이터|해석|가설"}],
-"keywords":[{"k":"짧은 키워드","type":"pain 또는 wow","n":3,"per":["P1"],"stage":"${STG.join("|")} 중 하나","grade":"데이터|해석|가설","quote":"한 줄 요지","src":["S1"],"hook":"광고 첫 3초 아이디어"}]}`}
+"keywords":[{"core":"핵심 1~2단어","k":"세부 표현","type":"pain 또는 wow","n":3,"per":["P1"],"stage":"${STG.join("|")} 중 하나","grade":"데이터|해석|가설","quote":"한 줄 요지","src":["S1"],"hook":"광고 첫 3초 아이디어"}]}`}
 function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeURIComponent(brand+" "+product),ot=findOther(q),kr=ST.mk.market=="한국";
  const links=kr?[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" 공식몰 "+product+" 리뷰")],["올리브영","https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query="+e],["네이버 쇼핑","https://search.shopping.naver.com/search/all?query="+e],["쿠팡","https://www.coupang.com/np/search?q="+e]]
   :[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" official site "+product+" reviews")],["아마존 리뷰","https://www.amazon.com/s?k="+e],["Ulta","https://www.ulta.com/search?search="+e],["Reddit","https://www.reddit.com/search/?q="+e],["틱톡","https://www.tiktok.com/search/video?q="+e+"%20review"]];
@@ -290,10 +304,10 @@ function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjec
 $("sf").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;const a=find(q);ST.cur=a?keyOf(a):q;ST.per="";ST.kw="";save();draw()};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){ST.cur=g.dataset.go;if(g.dataset.gm&&MK[g.dataset.gm]&&g.dataset.gm!=ST.mk.market)ST.mk={market:g.dataset.gm,src:0};ST.per="";ST.kw="";save();draw();return}
  const p=e.target.closest("[data-per]");if(p&&$("view").contains(p)){ST.per=ST.per==p.dataset.per?"":p.dataset.per;save();draw();return}
- const k=e.target.closest("[data-k]");if(k){ST.kw=k.dataset.k;save();const a=find(ST.cur);document.querySelectorAll('.row').forEach(r=>r.setAttribute("aria-pressed",r.dataset.k==ST.kw));drawDet(a,a.keywords.find(x=>x.k==ST.kw))}});
+ const k=e.target.closest("[data-k]");if(k){ST.kw=k.dataset.k;save();const a=find(ST.cur);document.querySelectorAll('.row').forEach(r=>r.setAttribute("aria-pressed",r.dataset.k==ST.kw));drawDet(a,groups(a.keywords).find(g=>g.id==ST.kw))}});
 /* 마우스를 올리면 근거 요약 */
-document.addEventListener("mouseover",e=>{const r=e.target.closest(".row,.kc[data-k]"),tip=$("tip");if(!r){tip.style.display="none";return}const a=find(ST.cur),k=a&&a.keywords.find(x=>x.k==r.dataset.k);if(!k)return;
- tip.innerHTML='<b>'+(k.type=="pain"?"− ":"+ ")+esc(k.k)+'</b> · 근거 '+esc(k.n)+' · ['+esc(k.grade)+']<br>'+esc(k.quote||"");tip.style.display="block"});
+document.addEventListener("mouseover",e=>{const r=e.target.closest(".row,.kc[data-k],.hw"),tip=$("tip");if(!r){tip.style.display="none";return}const a=find(ST.cur),g=a&&groups(a.keywords).find(x=>x.id==r.dataset.k);if(!g)return;
+ tip.innerHTML='<b>'+(g.type=="pain"?"− ":"+ ")+esc(g.core)+'</b> · 근거 합계 '+g.n+'<br>'+g.items.map(k=>esc(k.k)).join(" · ");tip.style.display="block"});
 document.addEventListener("mousemove",e=>{const t=$("tip");if(t.style.display=="block"){t.style.left=Math.min(innerWidth-270,e.clientX+12)+"px";t.style.top=(e.clientY+14)+"px"}});
 draw();
 </script></body></html>
