@@ -1,8 +1,9 @@
 import json, os, re, csv, base64, html, sys
-# 사용법: python3 build.py <썸네일 폴더>   (2026-12-02 폴더 정리 후 경로 자동 찾기로 바꿈)
+# 사용법: python3 build.py [썸네일 폴더]   (2026-12-02 폴더 정리 후 경로 자동 찾기로 바꿈)
+# 썸네일 폴더를 안 주면 지금 mvp.html 안에 들어 있는 썸네일을 그대로 다시 써요. (2026-12-03, 클라우드에서도 다시 만들 수 있게)
 APR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # work/apr
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))         # work/apr/05_MVP
-TH = sys.argv[-1]
+TH = sys.argv[1] if len(sys.argv) > 1 else None
 def F(name):
     for root, dirs, files in os.walk(APR):
         if '_보관' in root: continue
@@ -60,8 +61,13 @@ for key, start, end in [('P1', '### P1', '### P3'), ('P3', '### P3', '### P2'), 
             else: JM.setdefault(key, {})[n] = {'mind': c[2], 'drop': c[4], 'opp': c[5]}
 
 imgs = {}
-for f in sorted(os.listdir(TH)):
-    imgs[__import__('unicodedata').normalize('NFC', f[:-4] + '.png')] = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(TH, f), 'rb').read()).decode()
+if TH:
+    for f in sorted(os.listdir(TH)):
+        imgs[__import__('unicodedata').normalize('NFC', f[:-4] + '.png')] = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(TH, f), 'rb').read()).decode()
+else:
+    old = open(os.path.join(OUT, 'mvp.html'), encoding='utf-8').read()
+    imgs = json.JSONDecoder().raw_decode(old, old.index('var DATA=') + len('var DATA='))[0]['img']
+    print('썸네일 폴더 없음 → 기존 mvp.html 썸네일', len(imgs), '장 재사용')
 
 DATA = {
   'csv': {k: rd(F(k)) for k in ['research.csv', 'archive.csv', '우리광고성과_예시.csv', '우리광고_시청유지_예시.csv', 'comment_summary.csv', 'score.csv', 'price_table.csv']},

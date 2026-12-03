@@ -27,7 +27,7 @@ var me=Object.keys(C["메디큐브"]||{}).filter(function(h){return h!="해당 �
 var none=top.filter(function(h){return!(C["메디큐브"]||{})[h]});
 return o+'<ul class="ins"><li>경쟁사가 가장 많이 쓴 훅: <b>'+top.slice(0,3).map(function(h){return h+" "+tot[h]+"건"}).join(" · ")+'</b></li>'+
 '<li>메디큐브가 가장 많이 쓴 훅: <b>'+(me.slice(0,2).map(function(h){return h+" "+C["메디큐브"][h]+"건"}).join(" · ")||"없음")+'</b></li>'+
-(none.length?'<li>경쟁사는 쓰는데 메디큐브엔 없는 훅: <b>'+none.join(", ")+'</b> → ④ 실험 후보</li>':"")+'<li class="note">한 줄에 훅이 여러 개(;)면 각각 셌어요. 사람이 골라 모은 63줄이라 시장 전체를 대표하진 않아요.</li></ul>'}
+(none.length?'<li>경쟁사는 쓰는데 메디큐브엔 없는 훅: <b>'+none.join(", ")+'</b> → 5단계 실험 후보</li>':"")+'<li class="note">한 줄에 훅이 여러 개(;)면 각각 셌어요. 사람이 골라 모은 63줄이라 시장 전체를 대표하진 않아요.</li></ul>'}
 
 function mEv(){var T=["성분·사양","수치","비교","후기","전문가","인증","해당 없음"],C={광고:{},오가닉:{}},N={광고:0,오가닉:0};
 ARC.forEach(function(r){var k=r["유형"];if(!C[k])return;N[k]++;(r["근거 유형"]||"").split(";").forEach(function(s){s=s.trim();var h=T.filter(function(x){return s.indexOf(x)==0})[0];if(h)C[k][h]=(C[k][h]||0)+1})});
