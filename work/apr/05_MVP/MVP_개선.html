@@ -181,6 +181,12 @@ section[hidden]{display:none}
 .tabbar button{display:flex;align-items:center;gap:6px;background:none;border-radius:14px;padding:9px 16px;font-size:13px;color:var(--sub)}.tabbar button span{width:20px;height:20px;border-radius:50%;display:grid;place-content:center;background:var(--fill);font-size:11px;font-weight:700}
 .tabbar button[aria-selected=true]{background:var(--panel);color:var(--tx);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}.tabbar button[aria-selected=true] span{background:var(--blue);color:#fff}
 .pgin{animation:pgin .35s cubic-bezier(.2,.8,.2,1)}@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pgin{animation:none}}
+/* 화면 가장자리 단계 이동 */
+.edge{position:fixed;top:50%;z-index:45;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;border-radius:18px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px var(--ln),0 8px 30px rgba(0,0,0,.14);font-size:12px;color:var(--tx);opacity:0;pointer-events:none;transition:opacity .2s,transform .35s cubic-bezier(.34,1.4,.64,1)}
+.edge b{font-size:22px;line-height:1;color:var(--blue)}.edge small{font-size:11px;color:var(--sub)}
+.edge.l{left:12px;transform:translate(-24px,-50%)}.edge.r{right:12px;transform:translate(24px,-50%)}
+.edge.on{opacity:1;pointer-events:auto;transform:translate(0,-50%)}.edge:hover{background:var(--panel)}
+@media(hover:none){.edge{display:none}}@media(prefers-reduced-motion:reduce){.edge{transition:opacity .15s}}
 /* 3 USP */
 .pt5 td{vertical-align:middle;cursor:default}.pt5 td small{display:block;color:var(--sub)}.code{padding:1px 7px;font-size:11px;font-family:ui-monospace,monospace;border-radius:6px;margin-left:2px}.pin{width:78px;border:0;border-radius:8px;padding:6px 8px;background:var(--fill);font-size:13px}.pin:focus{outline:2px solid var(--blue)}.pt5 .good{color:var(--wow);font-weight:600}.pt5 .bad{color:var(--pain);font-weight:600}
 .tip{position:relative;cursor:help;border-bottom:1px dotted currentColor;outline:0}
@@ -216,6 +222,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 </style></head><body>
 <header><div class="wrap hd"><h1>광고 소재 의사결정 보드</h1>
 <button type="button" class="dbtn" id="dOpen" aria-label="단계 메뉴 열기" aria-controls="drw" aria-expanded="false"><i></i><i></i><i></i></button><span class="cur" id="curStep">1 퍼소나</span></div></header>
+<button type="button" class="edge l" id="edgeL" tabindex="-1"></button><button type="button" class="edge r" id="edgeR" tabindex="-1"></button>
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drw" id="drw" aria-label="작업 단계" inert><div class="dh"><b>광고 소재 의사결정 보드</b><button type="button" id="dClose" aria-label="닫기">✕</button></div><div class="note" id="dSrc" style="padding:0 20px 10px"></div><nav aria-label="작업 단계"><button type="button" data-tab="s1" aria-current="step"><span class="dn">1</span><span><b>퍼소나</b><small>리뷰로 고객 고민 찾기</small></span></button><button type="button" data-tab="s2"><span class="dn">2</span><span><b>경쟁사</b><small>빈자리·첫 3초 모으기</small></span></button><button type="button" data-tab="s3"><span class="dn">3</span><span><b>USP</b><small>무슨 말을 첫 3초에</small></span></button><button type="button" data-tab="s4"><span class="dn">4</span><span><b>AI 영상</b><small>3컷 프롬프트</small></span></button><button type="button" data-tab="s5"><span class="dn">5</span><span><b>성과</b><small>어떤 훅이 이겼나</small></span></button></nav></aside>
 <main class="wrap">
@@ -716,8 +723,15 @@ const TABS={s1:"persona",s2:"competitors",s3:"usp",s4:"video",s5:"result"};
 const drw=$("drw"),scrim=$("scrim");function dSet(o){drw.classList.toggle("on",o);scrim.classList.toggle("on",o);if(o){scrim.hidden=false;drw.inert=false;const m=uModel();$("dSrc").textContent=m.title;drw.querySelector("[aria-current]")?.focus()}else{drw.inert=true;setTimeout(()=>{if(!drw.classList.contains("on"))scrim.hidden=true},300)}$("dOpen").setAttribute("aria-expanded",o)}
 $("dOpen").onclick=()=>dSet(true);$("dClose").onclick=()=>{dSet(false);$("dOpen").focus()};scrim.onclick=()=>dSet(false);addEventListener("keydown",e=>{if(e.key=="Escape"&&drw.classList.contains("on")){dSet(false);$("dOpen").focus()}});
 drw.addEventListener("click",e=>{if(e.target.closest("[data-tab]"))dSet(false)});
-function showTab(id){const sb=document.querySelector('nav [data-tab="'+id+'"]');if(sb&&$("curStep"))$("curStep").textContent=sb.querySelector(".dn").textContent+" "+sb.querySelector("b").textContent;Object.keys(TABS).forEach(k=>{$(k).hidden=k!=id;const b=document.querySelector('nav [data-tab="'+k+'"]');if(b){if(k==id)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}});
- if(location.hash!="#"+TABS[id])history.replaceState(null,"","#"+TABS[id]);if(id=="s2")drawComp();if(id=="s3")drawUsp();if(id=="s4")drawVideo();if(id=="s5")drawPerf();scrollTo(0,0)}
+/* 마우스가 왼쪽 끝 → 다음 단계, 오른쪽 끝 → 이전 단계 (사용자 요청 방향). 반대로 하려면 EDGE_NEXT="r" */
+const EDGE_NEXT="l",STEPS=["s1","s2","s3","s4","s5"],SN={s1:"퍼소나",s2:"경쟁사",s3:"USP",s4:"AI 영상",s5:"성과"};let CUR="s1";
+function edgeSet(){const i=STEPS.indexOf(CUR),nx=STEPS[i+1],pv=STEPS[i-1],N=EDGE_NEXT=="l"?$("edgeL"):$("edgeR"),P=EDGE_NEXT=="l"?$("edgeR"):$("edgeL");
+ N.dataset.go=nx||"";N.innerHTML=nx?'<small>다음</small><b>'+(EDGE_NEXT=="l"?"←":"→")+'</b>'+(STEPS.indexOf(nx)+1)+" "+SN[nx]:"";P.dataset.go=pv||"";P.innerHTML=pv?'<small>이전</small><b>'+(EDGE_NEXT=="l"?"→":"←")+'</b>'+(STEPS.indexOf(pv)+1)+" "+SN[pv]:""}
+addEventListener("mousemove",e=>{const w=innerWidth,open=drw.classList.contains("on");$("edgeL").classList.toggle("on",!open&&!!$("edgeL").dataset.go&&e.clientX<90);$("edgeR").classList.toggle("on",!open&&!!$("edgeR").dataset.go&&e.clientX>w-90)});
+document.addEventListener("mouseleave",()=>{$("edgeL").classList.remove("on");$("edgeR").classList.remove("on")});
+["edgeL","edgeR"].forEach(id=>$(id).onclick=()=>{const g=$(id).dataset.go;if(g){$(id).classList.remove("on");showTab(g)}});
+function showTab(id){CUR=id;const sb=document.querySelector('nav [data-tab="'+id+'"]');if(sb&&$("curStep"))$("curStep").textContent=sb.querySelector(".dn").textContent+" "+sb.querySelector("b").textContent;Object.keys(TABS).forEach(k=>{$(k).hidden=k!=id;const b=document.querySelector('nav [data-tab="'+k+'"]');if(b){if(k==id)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}});
+ if(location.hash!="#"+TABS[id])history.replaceState(null,"","#"+TABS[id]);if(id=="s2")drawComp();if(id=="s3")drawUsp();if(id=="s4")drawVideo();if(id=="s5")drawPerf();edgeSet();scrollTo(0,0)}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){e.preventDefault();showTab(t.dataset.tab)}});
 addEventListener("hashchange",()=>{const id=Object.keys(TABS).find(k=>"#"+TABS[k]==location.hash);if(id)showTab(id)});
 
