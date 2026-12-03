@@ -59,6 +59,7 @@ table{border-collapse:collapse;font-size:13px;min-width:100%}
 th,td{border-bottom:1px solid var(--ln);padding:8px 10px;vertical-align:top;min-width:90px;max-width:340px;overflow-wrap:anywhere;text-align:left}
 th{position:sticky;top:0;background:var(--bg);z-index:2;font-weight:700}
 .msg{color:var(--sub);font-size:13px;margin:6px 0 10px}.note{color:var(--sub);font-size:13px}
+.ev{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.4;word-break:break-all}.vocf{margin:4px 0 6px}.kwc td{vertical-align:top;min-width:120px}
 details{background:var(--panel);border:1px solid var(--ln);border-radius:8px;padding:12px 16px;margin-bottom:8px}
 summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:8px}
 .pill{display:inline-block;font-size:12px;border-radius:4px;padding:2px 8px;background:var(--acs);color:var(--ac);margin:2px 4px 2px 0;font-weight:600}
@@ -205,6 +206,7 @@ button.vi.on{background:var(--panel);color:var(--tx)}
   <div class="card"><div class="row sp"><h3>고객 여정</h3><span class="note">막대 = 감정 점수 (해석)</span></div><div id="perJourney"></div></div>
   <div class="card"><h3>이 퍼소나가 떠나는 이유</h3><div id="perChurn"></div></div>
  </div>
+ <details id="vocBox" open><summary>리뷰 VOC 키워드 · 퍼소나 <span class="note">04_퍼소나 폴더의 JSON을 자동으로 읽어요</span></summary><div id="voc"></div></details>
  <details><summary>퍼소나 5명 감정곡선 한 번에 보기</summary><div id="emo"></div></details>
  <details><summary>원문: 고객여정지도 · 상황별 퍼소나 가이드</summary><div id="mdJourney"></div><div id="mdGuide"></div></details>
 </section>
@@ -216,6 +218,7 @@ button.vi.on{background:var(--panel);color:var(--tx)}
   <div class="row sp"><div class="row" id="mapTabs"><button data-m="hook" class="on">훅 유형</button><button data-m="ev">근거 유형</button><button data-m="run">게재 기간</button><button data-m="pos">포지셔닝</button></div><span class="note">archive.csv · score.csv 기준</span></div>
   <div id="mapOut" style="margin-top:8px"></div>
  </div>
+ <details id="kwBox" open><summary>우리 키워드를 경쟁사도 광고에서 말하나 <span class="note">02_경쟁사조사 폴더의 JSON을 자동으로 읽어요</span></summary><div id="kwc"></div></details>
  <details id="outBox"><summary>경쟁 소재 카드·표 보기</summary>
  <div class="ctl" style="margin:6px 0 10px">
   <div class="row"><label>자료</label><button id="d0" class="on">research.csv</button><button id="d1">archive.csv</button><label class="fb" for="fi">다른 CSV 고르기</label><input id="fi" type="file" accept=".csv,text/csv"><span class="msg" id="fn" style="margin:0"></span></div>
@@ -352,6 +355,16 @@ $("vc").onclick=function(){S.view="c";render()};$("vt").onclick=function(){S.vie
 $("nfb").onclick=function(){S.nf=!S.nf;render()};$("q").oninput=function(){S.q=this.value;render()};
 $("fi").onchange=function(){var f=this.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){load(f.name,rd.result)};rd.readAsText(f,"utf-8")};
 $("mdCompare").innerHTML=DATA.md.compare;$("mdBench").innerHTML=DATA.md.bench;$("mdPattern").innerHTML=DATA.md.pattern;$("mdPdp").innerHTML=DATA.md.pdp;
+/* 리뷰 VOC · 키워드 체크: build.py 가 폴더의 JSON을 읽어 DATA.voc / DATA.kwcheck 로 넣어요 */
+function lnk(s){return esc(s).replace(/https:\/\/[^\s)<"]+/g,function(u){return'<a href="'+u+'" target="_blank" rel="noopener">'+u.slice(8,48)+(u.length>48?"…":"")+'</a>'})}
+(function(){var L=DATA.voc||[];$("voc").innerHTML=L.length?L.map(function(v){var S={};(v.sources||[]).forEach(function(x){S[x.id]=x});
+var kw=(v.keywords||[]).slice().sort(function(a,b){return(a.type==b.type?0:a.type=="wow"?-1:1)||(b.n||0)-(a.n||0)});
+return'<p class="note vocf"><b>'+esc(v.brand)+' '+esc(v.product)+'</b> · '+esc(v.market)+' · '+esc(v.channel)+' · '+esc(v.date)+' · <code>'+esc(v._file)+'</code></p><p class="ev">센 기준: '+esc(v.basis)+'</p>'+
+'<div class="tw"><table><thead><tr><th>퍼소나</th><th>한 줄 정의</th><th>긴장</th><th>근거</th></tr></thead><tbody>'+(v.personas||[]).map(function(p){return'<tr><td><b>'+esc(p.id)+'</b> '+esc(p.name)+'</td><td>'+esc(p.one)+'</td><td>'+esc(p.tension)+'</td><td>'+esc(p.grade)+'</td></tr>'}).join("")+'</tbody></table></div>'+
+'<div class="tw" style="margin-top:8px"><table><thead><tr><th>구분</th><th>핵심</th><th>세부 표현</th><th>n</th><th>퍼소나</th><th>단계</th><th>근거</th><th>요지</th><th>출처</th><th>첫 3초 훅</th></tr></thead><tbody>'+kw.map(function(k){return'<tr><td>'+(k.type=="wow"?'<b class="good">와우</b>':'<b class="bad">페인</b>')+'</td><td><b>'+esc(k.core)+'</b></td><td>'+esc(k.k)+'</td><td>'+esc(k.n)+'</td><td>'+esc((k.per||[]).join("·"))+'</td><td>'+esc(k.stage)+'</td><td>'+esc(k.grade)+'</td><td>'+esc(k.quote)+'</td><td>'+(k.src||[]).map(function(id){var x=S[id];return x&&/^https:\/\//.test(x.url)?'<a href="'+esc(x.url)+'" target="_blank" rel="noopener" title="'+esc(x.name)+'">'+esc(id)+'</a>':esc(id)}).join(" ")+'</td><td>'+esc(k.hook)+'</td></tr>'}).join("")+'</tbody></table></div>'}).join("<hr>"):'<p class="note">아직 없어요. <code>04_퍼소나/</code>에 VOC JSON을 저장하고 <code>python3 05_MVP/mvp_build/build.py</code>를 돌리면 여기에 나와요.</p>'})();
+(function(){var L=DATA.kwcheck||[];$("kwc").innerHTML=L.length?L.map(function(c){var B=Object.keys(c.cells||{}),K=[],t=0,f=0,u=0;B.forEach(function(b){Object.keys(c.cells[b]).forEach(function(k){if(K.indexOf(k)<0)K.push(k);var x=c.cells[b][k];x===true?t++:x===false?f++:u++})});
+return'<p class="note vocf"><code>'+esc(c._file)+'</code> · 말함 '+t+' · 안 함 '+f+' · 확인 못 함 '+u+'</p><div class="tw"><table class="kwc"><thead><tr><th>경쟁사</th>'+K.map(function(k){return"<th>"+esc(k)+"</th>"}).join("")+'<th>많이 쓰는 첫 3초 훅</th></tr></thead><tbody>'+B.map(function(b){var E=(c.evidence||{})[b]||{};return'<tr><td><b>'+esc(b)+'</b></td>'+K.map(function(k){var x=c.cells[b][k];return'<td>'+(x===true?'<b class="good">말함</b>':x===false?'<b class="bad">안 함</b>':'<span class="note">확인 못 함</span>')+(E[k]?'<div class="ev">'+lnk(E[k])+'</div>':"")+'</td>'}).join("")+'<td>'+lnk((c.hooks||{})[b]||"")+'</td></tr>'}).join("")+'</tbody></table></div>'}).join("<hr>"):'<p class="note">아직 없어요. <code>02_경쟁사조사/</code>에 키워드 체크 JSON을 저장하고 build.py를 돌리면 여기에 나와요.</p>'})();
+
 $("mdJourney").innerHTML=DATA.md.journey;$("mdGuide").innerHTML=DATA.md.guide;
 (function(){var p=parse(DATA.csv["comment_summary.csv"]),h=p[0];
 $("cmt").innerHTML='<div class="tw"><table><thead><tr>'+h.map(function(x){return"<th>"+esc(x)+"</th>"}).join("")+'</tr></thead><tbody>'+p.slice(1).map(function(r){return"<tr>"+r.map(function(v,i){var pct=(v.match(/\((\d+)%\)/)||[])[1];return'<td'+(pct>=15&&i>2?' class="bad"':"")+'>'+(i==0?"<b>"+esc(v)+"</b>":esc(v))+"</td>"}).join("")+"</tr>"}).join("")+'</tbody></table></div><div class="note">TikTok 오가닉 댓글 기준. 질문 중 15% 이상인 칸은 주황색이에요.</div>'})();

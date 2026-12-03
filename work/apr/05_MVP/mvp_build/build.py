@@ -69,7 +69,21 @@ else:
     imgs = json.JSONDecoder().raw_decode(old, old.index('var DATA=') + len('var DATA='))[0]['img']
     print('썸네일 폴더 없음 → 기존 mvp.html 썸네일', len(imgs), '장 재사용')
 
+def jsons(folder, key):
+    # 폴더 안 JSON 중 key 가 있는 것만 자동으로 읽어 화면에 넣어요 (2026-12-03, 복사·붙여넣기 없이 반영)
+    out, d = [], os.path.join(APR, folder)
+    for f in sorted(os.listdir(d)):
+        if not f.endswith('.json'): continue
+        try: o = json.loads(rd(os.path.join(d, f)))
+        except Exception as e:
+            print('JSON 읽기 실패 → 건너뜀:', f, e); continue
+        if isinstance(o, dict) and key in o:
+            o['_file'] = folder + '/' + f; out.append(o)
+    return out
+
 DATA = {
+  'voc': jsons('04_퍼소나', 'keywords'),
+  'kwcheck': jsons('02_경쟁사조사', 'cells'),
   'csv': {k: rd(F(k)) for k in ['research.csv', 'archive.csv', 'comment_summary.csv', 'score.csv', 'price_table.csv']},
   'img': imgs,
   'md': {
@@ -85,4 +99,4 @@ DATA = {
 t = open(os.path.join(os.path.dirname(__file__), 'tpl.html'), encoding='utf-8').read()
 out = t.replace('/*__DATA__*/null', js(DATA)).replace('/*__MAPJS__*/', open(os.path.join(os.path.dirname(__file__), 'map.js'), encoding='utf-8').read())
 open(os.path.join(OUT, 'mvp.html'), 'w', encoding='utf-8').write(out)
-print(len(out.encode()) // 1024, 'KB', {k: len(v) for k, v in JM.items()})
+print(len(out.encode()) // 1024, 'KB', {k: len(v) for k, v in JM.items()}, 'VOC', len(DATA['voc']), '키워드 체크', len(DATA['kwcheck']))
