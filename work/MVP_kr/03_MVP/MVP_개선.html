@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>광고 소재 의사결정 보드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<meta name="color-scheme" content="light dark">
+<style>
+/* MVP_개선.html — 이 파일 하나를 계속 고쳐 나가요 (사본·_v1 만들지 않기)
+   디자인: Apple Human Interface Guidelines 느낌 (회색 바탕 위 흰 카드, 큰 제목, 반투명 위쪽 바, 세그먼트 컨트롤, 알약 버튼)
+   요청한 /apple-design 스킬은 이 환경에 없어서 HIG 원칙으로 직접 맞춤 (2026-12-03)
+   색: 페인 = 빨강, 와우 = 청록 (dataviz 검증 통과: 라이트 #D70015/#00809D, 다크 #E8584F/#2BA8BE). 동작 버튼만 파랑.
+   색만으로 구분하지 않게 페인은 왼쪽·"−", 와우는 오른쪽·"+"로도 구분 */
+:root{--bg:#f5f5f7;--panel:#fff;--tx:#1d1d1f;--sub:#6e6e73;--ln:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);--ink:#1d1d1f;--blue:#0071e3;--blues:rgba(0,113,227,.1);
+ --pain:#d70015;--painb:rgba(215,0,21,.08);--wow:#00809d;--wowb:rgba(0,128,157,.1);--acs:rgba(118,118,128,.08);--hl:rgba(0,113,227,.07);--bar:rgba(250,250,252,.78);--sh:0 1px 2px rgba(0,0,0,.04),0 4px 20px rgba(0,0,0,.04)}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--panel:#1c1c1e;--tx:#f5f5f7;--sub:#98989d;--ln:rgba(84,84,88,.55);--fill:rgba(118,118,128,.24);--ink:#f5f5f7;--blue:#2997ff;--blues:rgba(41,151,255,.16);
+ --pain:#e8584f;--painb:rgba(232,88,79,.16);--wow:#2ba8be;--wowb:rgba(43,168,190,.16);--acs:rgba(118,118,128,.18);--hl:rgba(41,151,255,.14);--bar:rgba(22,22,23,.78);--sh:none}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Pretendard Variable","Pretendard","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--blues);outline-offset:1px;box-shadow:0 0 0 1px var(--blue)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:var(--fill);border-radius:980px;padding:7px 15px;font-size:13px;font-weight:500;color:var(--tx);transition:background .2s,opacity .2s}
+button:hover{background:var(--acs)}button:active{opacity:.7}
+button.dark{background:var(--blue);color:#fff;font-weight:600}button.dark:hover{background:var(--blue);opacity:.88}
+button:disabled{opacity:.35;cursor:default}
+select{border:0;background:var(--fill);border-radius:8px;padding:5px 26px 5px 10px;font-size:13px;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--sub) 50%),linear-gradient(135deg,var(--sub) 50%,transparent 50%);background-position:calc(100% - 13px) 52%,calc(100% - 9px) 52%;background-size:4px 4px;background-repeat:no-repeat}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+/* 위쪽 반투명 바 */
+header{position:sticky;top:0;z-index:40;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--ln)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px}
+.hd h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+nav{display:flex;gap:2px;padding:2px;background:var(--fill);border-radius:9px;overflow-x:auto;scrollbar-width:none}
+nav button{border-radius:7px;padding:5px 14px;font-size:13px;background:none;white-space:nowrap;color:var(--tx)}
+nav button[aria-current]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04);font-weight:600}
+nav button small{font-size:10px;margin-left:3px;color:var(--sub)}
+.pt{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:30px 0 4px}
+.ps{color:var(--sub);font-size:15px;margin:0 0 18px}
+/* 검색 (Spotlight 느낌) */
+.search{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+.search .sb{flex:1;position:relative;min-width:0}
+.search .sb:before{content:"";position:absolute;left:16px;top:50%;width:13px;height:13px;border:2px solid var(--sub);border-radius:50%;transform:translateY(-62%)}
+.search .sb:after{content:"";position:absolute;left:29px;top:58%;width:7px;height:2px;background:var(--sub);transform:rotate(45deg)}
+.search input{width:100%;font-size:19px;font-weight:500;padding:14px 18px 14px 46px;border:0;border-radius:14px;background:var(--panel);box-shadow:var(--sh),0 0 0 .5px var(--ln)}
+.search input:focus{outline:0;box-shadow:0 0 0 4px var(--blues),0 0 0 1px var(--blue)}
+.search button{padding:14px 22px;font-size:15px}
+.saved{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin-bottom:22px}
+.saved button{padding:4px 12px;font-size:12px}
+.saved button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.saved small{opacity:.65;font-size:10.5px}
+.mkt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--sub);margin:0 0 8px}.mkt span:first-child{font-weight:600;color:var(--tx)}
+/* 결과 머리 */
+.rh{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.rh h2{margin:0;font-size:28px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.rh h2 span{color:var(--sub);font-weight:400}
+.meta{font-size:12px;color:var(--sub);margin-top:4px}.meta b{font-weight:600;color:var(--tx)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--sub)}
+/* 카드 */
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(280px,4fr);gap:16px;align-items:start}
+.panel{background:var(--panel);border-radius:18px;padding:18px 20px;min-width:0;box-shadow:var(--sh)}
+.panel h3{margin:0 0 4px;font-size:17px;font-weight:600;letter-spacing:-.02em}.panel h3 .note{font-weight:400}
+/* 세그먼트 컨트롤 (퍼소나) */
+.pf{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;background:var(--fill);border-radius:9px;margin:0 0 14px}
+.pf button{border-radius:7px;padding:5px 12px;font-size:13px;background:none}
+.pf button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+/* 핵심 키워드 */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
+.hs{background:var(--panel);border-radius:18px;padding:18px 22px;min-width:0;box-shadow:var(--sh)}.hs>b{font-size:13px;font-weight:600}.hs.pain>b{color:var(--pain)}.hs.wow>b{color:var(--wow)}
+.hs>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-top:6px}
+.hw{background:none;padding:0;font-weight:700;letter-spacing:-.03em;line-height:1.2;border-radius:6px}.hw:hover{background:none;text-decoration:underline}.hw.pain{color:var(--pain)}.hw.wow{color:var(--wow)}.hw small{font-size:12px;font-weight:500;color:var(--sub);margin-left:3px;letter-spacing:0}
+/* 저울 차트 */
+.bal{display:grid;grid-template-columns:1fr 1fr;position:relative;margin-top:10px}
+.bal:before{content:"";position:absolute;left:50%;top:28px;bottom:0;width:1px;background:var(--ln)}
+.side h4{margin:0 0 6px;font-size:13px;font-weight:600;padding:0 10px}
+.side.l h4{color:var(--pain)}.side.r h4{color:var(--wow);text-align:right}
+.row{display:grid;align-items:center;gap:8px;height:34px;padding:0 10px;cursor:pointer;border-radius:10px;margin-bottom:2px;background:none;width:100%;text-align:inherit;font-weight:400}
+.side.l .row{grid-template-columns:auto 1fr 18px}.side.r .row{grid-template-columns:18px 1fr auto}
+.row .lab{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.row .bar{height:8px;position:relative}.row .bar i{position:absolute;top:0;height:8px}
+.side.l .bar i{right:0;background:var(--pain);border-radius:4px 0 0 4px}.side.r .bar i{left:0;background:var(--wow);border-radius:0 4px 4px 0}
+.row .n{font-size:12px;color:var(--sub);text-align:center}
+.side.l .row .lab{text-align:right}
+.row:hover{background:var(--acs)}.row[aria-pressed=true]{background:var(--hl)}
+.row.dim{opacity:.28}
+.row .g{font-size:10px;color:var(--sub);margin-left:4px;font-weight:400}
+.axisnote{font-size:11px;color:var(--sub);margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.jr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:16px;border-top:.5px solid var(--ln);padding-top:12px}
+.jr .st{min-width:0}.jr .st b{display:block;font-size:11px;color:var(--sub);margin-bottom:6px;font-weight:500}
+.kc{display:inline-block;font-size:12px;padding:2px 9px;border-radius:980px;margin:0 3px 4px 0;font-weight:600;cursor:pointer;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kc.pain{background:var(--painb);color:var(--pain)}.kc.wow{background:var(--wowb);color:var(--wow)}
+.kc.pain:before{content:"− "}.kc.wow:before{content:"+ "}
+.kc.dim{opacity:.28}
+/* 상세 */
+.det .tag,.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:var(--fill);color:var(--sub);margin:0 4px 4px 0;font-weight:500}
+.det .big{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:6px 0 2px}
+.det .big.pain{color:var(--pain)}.det .big.wow{color:var(--wow)}
+.hook{background:var(--hl);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13px}.hook small{display:block;font-size:11px;color:var(--blue);font-weight:600}
+.subs{margin:12px 0 0;padding-left:18px;font-size:13px}.subs li{margin:0 0 12px}.subs .tag{margin-left:4px}
+.empty{color:var(--sub);font-size:13px}
+/* 퍼소나 카드 */
+.pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px;align-items:start}
+.pc{background:var(--panel);border-radius:18px;padding:16px 18px;cursor:pointer;text-align:left;width:100%;box-shadow:var(--sh);font-weight:400}
+.pc:hover{background:var(--panel)}
+.pc[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue)}
+.pc b{font-size:15px;font-weight:600}.pc .one{font-size:12px;color:var(--sub);margin:2px 0 8px}
+.pc .ten{font-size:13px;margin:0 0 10px;line-height:1.5}
+/* 분석 만들기 */
+.mk ol{margin:8px 0 0;padding-left:20px}.mk li{margin:0 0 16px}
+.mk textarea,.pbox textarea,.ta{width:100%;border:0;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;background:var(--fill);color:var(--tx)}
+.mk textarea{min-height:120px}
+.src{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.src a{font-size:12px;background:var(--blues);color:var(--blue);border-radius:980px;padding:4px 12px;font-weight:500}.src a:hover{text-decoration:none;opacity:.8}
+.other{font-size:13px;background:var(--hl);border-radius:12px;padding:10px 14px;margin:0 0 14px}.other button{margin-left:8px;font-size:12px;padding:4px 12px}
+.err{color:var(--pain);font-size:12px;margin-top:4px}
+.pbox{margin:0 0 14px;font-size:12px}.pbox summary{cursor:pointer;color:var(--blue);font-weight:500}.pbox textarea{height:220px;margin-top:8px}
+.mk .pbox{margin:10px 0 0}
+details.raw{margin-top:18px;font-size:12px;color:var(--sub)}details.raw summary{cursor:pointer;color:var(--blue)}
+details.raw table td,details.raw table th{padding:4px 6px;border-bottom:.5px solid var(--ln)}
+/* 경쟁사 탭 */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pick input{border:0;background:var(--fill);border-radius:980px;padding:6px 14px;font-size:13px;width:150px}
+.mx{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;margin-top:10px}
+.mx th,.mx td{padding:10px 8px;border-bottom:.5px solid var(--ln);text-align:center;vertical-align:middle}
+.mx th{font-size:12px;font-weight:600;color:var(--sub)}.mx th:first-child,.mx td:first-child{text-align:left}
+.mx th .lk{display:block;font-weight:400;font-size:11px;margin-top:2px}
+.mx td:first-child b{font-weight:600;color:var(--wow)}.mx td:first-child b:before{content:"+ "}
+.cell{min-width:58px;padding:5px 10px;font-size:12px}
+.cell[data-v=y]{background:var(--ink);color:var(--bg)}.cell[data-v=n]{background:var(--panel);box-shadow:inset 0 0 0 1px var(--ln)}.cell[data-v=u]{color:var(--sub)}
+.cell small{display:block;font-size:9.5px;opacity:.7;font-weight:400}
+.res{font-size:12px;font-weight:600;border-radius:980px;padding:3px 10px;white-space:nowrap}
+.res.gap{background:var(--blues);color:var(--blue)}.res.full{background:var(--fill);color:var(--sub)}.res.unk{color:var(--sub);font-weight:400}
+.hk{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.hc{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13px}.hc iframe{width:100%;height:520px;border:0;border-radius:10px;margin-top:8px}
+.hbar{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.hbar i{display:block;height:8px;border-radius:4px;background:var(--ink);opacity:.75}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:8px;align-items:end;margin-top:10px}
+.form .fl span{font-size:13px}.form .fl input{padding:18px 10px 5px;border-radius:8px}.form label.fl{display:block}
+.form label{display:grid;gap:3px;font-size:11px;color:var(--sub);font-weight:500}
+.form input,.form select{border:0;background:var(--fill);border-radius:8px;padding:7px 10px;font-size:13px;width:100%}
+.handoff{background:var(--panel);border-radius:18px;padding:18px 22px;box-shadow:var(--sh)}
+.handoff .kc{font-size:14px;padding:4px 12px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:7px 10px;border-radius:10px;z-index:50;display:none;max-width:260px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--tx);padding:10px 18px;border-radius:980px;font-size:13px;font-weight:500;display:none;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.toast button{margin-left:10px;padding:3px 10px;color:var(--blue)}
+footer{margin:36px 0 28px;font-size:12px;color:var(--sub)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+section[hidden]{display:none}
+@media(max-width:900px){.search{flex-wrap:wrap}.search .sb{flex:1 1 100%}.search button{width:100%}.wrap{padding:0 16px}.grid,.hero{grid-template-columns:1fr}.jr{grid-template-columns:repeat(3,minmax(0,1fr))}.row .lab{max-width:96px}.pt{font-size:28px;margin-top:20px}.rh h2{font-size:23px}.search input{font-size:17px}.hd h1{display:none}.hd{justify-content:center}.form{grid-template-columns:1fr 1fr}.mxw{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.evl{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.6;word-break:break-all}.htx{margin:10px 0 12px;font-size:13px;line-height:1.6}.htx b{margin-right:6px}
+.cnum{display:inline-block;min-width:58px;padding:5px 10px;border-radius:980px;font-size:14px;font-weight:600;color:var(--ink)}.cnum small{font-size:11px;font-weight:400;color:var(--sub)}#ebox textarea{width:100%;min-height:120px;font-size:12px}
+.srch{margin:10px 0 4px}.srch .pick{margin-top:6px}.slinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px;margin-top:8px}.slinks a{display:block;background:var(--fill);border-radius:10px;padding:7px 10px;text-decoration:none}.slinks b{display:block;font-size:13px;color:var(--blue)}.slinks span{font-size:11px;color:var(--sub)}.ins3{margin-top:14px;background:var(--fill);border-radius:12px;padding:10px 14px}.ins3 h4{margin:0 0 4px;font-size:14px}.ins3 ul{margin:0;padding-left:18px;font-size:13px;line-height:1.8}.wc{margin-right:8px;font-weight:600}.wc small{font-weight:400;color:var(--sub)}
+
+/* 드로어 */
+.hd{display:flex;align-items:center;gap:12px}.hd h1{order:2;flex:1}.dbtn{order:1;width:36px;height:36px;padding:0;display:grid;place-content:center;gap:4px;border-radius:10px;background:none}.dbtn i{display:block;width:18px;height:2px;border-radius:1px;background:var(--tx)}
+.hd .cur{order:3;font-size:13px;font-weight:600;padding:5px 12px;border-radius:980px;background:var(--fill)}
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.32);opacity:0;transition:opacity .3s}.scrim.on{opacity:1}
+.drw{position:fixed;top:0;left:0;bottom:0;z-index:61;width:min(320px,86vw);background:var(--panel);box-shadow:0 0 40px rgba(0,0,0,.2);transform:translateX(-104%);transition:transform .42s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;overflow-y:auto}
+.drw.on{transform:none}.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px}.dh b{font-size:15px}.dh button{width:30px;height:30px;padding:0;border-radius:50%}
+.drw nav{display:flex;flex-direction:column;gap:2px;padding:6px 10px;background:none;border-radius:0;overflow:visible}
+.drw nav button{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;white-space:normal}
+.drw nav button b{display:block;font-size:15px;font-weight:600}.drw nav button small{display:block;margin:0;font-size:12px}
+.drw nav .dn{width:28px;height:28px;border-radius:50%;display:grid;place-content:center;background:var(--fill);font-size:13px;font-weight:600}
+.drw nav button[aria-current]{background:var(--hl);box-shadow:none}.drw nav button[aria-current] .dn{background:var(--blue);color:#fff}
+@media(prefers-reduced-motion:reduce){.drw,.scrim{transition:none}}
+/* 토글 */
+.sw{display:inline-flex;align-items:center;gap:10px;background:none;padding:4px 0;font-weight:600;font-size:14px}.sw:hover{background:none}
+.sw i{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);transition:background .25s;flex:none}
+.sw i:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s cubic-bezier(.34,1.4,.64,1)}
+.sw[aria-checked=true] i{background:#34c759}.sw[aria-checked=true] i:after{transform:translateX(20px)}
+/* 플로팅 라벨 */
+.fl{position:relative;display:block}.fl input,.fl textarea{width:100%;border:0;background:var(--fill);border-radius:10px;padding:20px 12px 6px;font-size:14px}
+.fl span{position:absolute;left:12px;top:13px;font-size:14px;color:var(--sub);pointer-events:none;transform-origin:0 0;transition:transform .2s cubic-bezier(.2,.8,.2,1),color .2s}
+.fl input:focus+span,.fl input:not(:placeholder-shown)+span,.fl textarea:focus+span,.fl textarea:not(:placeholder-shown)+span{transform:translateY(-8px) scale(.75);color:var(--blue)}
+.fl input:focus,.fl textarea:focus{outline:2px solid var(--blue)}
+.pin{text-align:right;font-variant-numeric:tabular-nums}
+/* 2단계 페이지 */
+.pgnav{display:flex;justify-content:space-between;gap:10px;margin:4px 0 90px}.pgnav button{padding:11px 20px;font-size:14px}
+.tabbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:35;display:flex;gap:2px;padding:4px;border-radius:18px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px var(--ln),0 8px 30px rgba(0,0,0,.14)}
+.tabbar button{display:flex;align-items:center;gap:6px;background:none;border-radius:14px;padding:9px 16px;font-size:13px;color:var(--sub)}.tabbar button span{width:20px;height:20px;border-radius:50%;display:grid;place-content:center;background:var(--fill);font-size:11px;font-weight:700}
+.tabbar button[aria-selected=true]{background:var(--panel);color:var(--tx);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.1)}.tabbar button[aria-selected=true] span{background:var(--blue);color:#fff}
+.pgin{animation:pgin .35s cubic-bezier(.2,.8,.2,1)}@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.pgin{animation:none}}
+/* 화면 가장자리 단계 이동 */
+.edge{position:fixed;top:50%;z-index:45;display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 12px;border-radius:18px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px var(--ln),0 8px 30px rgba(0,0,0,.14);font-size:12px;color:var(--tx);opacity:0;pointer-events:none;transition:opacity .2s,transform .35s cubic-bezier(.34,1.4,.64,1)}
+.edge b{font-size:22px;line-height:1;color:var(--blue)}.edge small{font-size:11px;color:var(--sub)}
+.edge.l{left:12px;transform:translate(-24px,-50%)}.edge.r{right:12px;transform:translate(24px,-50%)}
+.edge.on{opacity:1;pointer-events:auto;transform:translate(0,-50%)}.edge:hover{background:var(--panel)}
+@media(hover:none){.edge{display:none}}@media(prefers-reduced-motion:reduce){.edge{transition:opacity .15s}}
+/* 3 USP */
+.pt5 td{vertical-align:middle;cursor:default}.pt5 td small{display:block;color:var(--sub)}.code{padding:1px 7px;font-size:11px;font-family:ui-monospace,monospace;border-radius:6px;margin-left:2px}.pin{width:78px;border:0;border-radius:8px;padding:6px 8px;background:var(--fill);font-size:13px}.pin:focus{outline:2px solid var(--blue)}.pt5 .good{color:var(--wow);font-weight:600}.pt5 .bad{color:var(--pain);font-weight:600}
+.tip{position:relative;cursor:help;border-bottom:1px dotted currentColor;outline:0}
+.tipb{position:absolute;left:0;bottom:calc(100% + 10px);z-index:30;width:260px;padding:14px 16px;border-radius:14px;background:var(--panel);color:var(--tx);box-shadow:0 0 0 .5px var(--ln),0 12px 36px rgba(0,0,0,.18);font-size:14px;font-weight:400;line-height:1.6;letter-spacing:-.01em;text-align:left;white-space:normal;pointer-events:none;
+ opacity:0;transform:translateY(8px) scale(.94);transform-origin:20px 100%;transition:opacity .16s ease,transform .16s ease}
+.tipb b{display:block;font-size:15px;font-weight:700;margin-bottom:4px;color:var(--blue)}
+.tip:hover .tipb,.tip:focus .tipb{opacity:1;transform:none;transition:opacity .22s ease,transform .38s cubic-bezier(.34,1.56,.64,1)}
+.wts label:nth-child(n+3) .tipb{left:auto;right:0;transform-origin:calc(100% - 20px) 100%}
+@media(prefers-reduced-motion:reduce){.tipb,.tip:hover .tipb{transition:opacity .15s;transform:none}}
+.vb{display:grid;gap:16px}.sc3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.sc3>div{background:var(--fill);border-radius:12px;padding:10px 12px;font-size:13px}.sc3 small{display:block;color:var(--blue);font-weight:600;font-size:11px}
+@media(max-width:820px){.sc3{grid-template-columns:1fr}}
+.hk3{background:var(--hl);border-radius:14px;padding:12px 14px;margin-top:12px}.row3{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.row3 b{color:var(--blue)}
+.hk3 .fl textarea{font-size:16px;font-weight:600;background:var(--panel);resize:vertical}.hk3 .pick{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.hk3 .pick button{padding:4px 10px;font-size:12px}.hk3 .pick button[aria-pressed=true]{background:var(--blue);color:#fff}
+.ck{list-style:none;padding:0;margin:0 0 10px;font-size:12px}.ck li:before{content:"✓ ";color:var(--wow);font-weight:700}.ck li.n{color:var(--sub)}.ck li.n:before{content:"· ";color:var(--pain)}
+.ub{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px}.ub>span{font-size:12px;color:var(--sub);font-weight:600}
+.ug{display:grid;grid-template-columns:minmax(0,5fr) minmax(300px,6fr);gap:16px;align-items:start}
+.wts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 12px}.wts label{font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:2px}.wts b{color:var(--tx);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.ul{display:flex;flex-direction:column;gap:2px}
+.ui{display:grid;grid-template-columns:22px 1fr 40px;gap:10px;align-items:center;text-align:left;border-radius:12px;padding:9px 10px;background:none;font-weight:400}
+.ui[aria-pressed=true]{background:var(--hl)}.ui .rk{font-size:12px;color:var(--sub);text-align:center}.ui .nm{font-size:14px;font-weight:600;display:block}
+.ui .mb{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:5px}.ui .mb i{display:block;height:4px;border-radius:2px;background:var(--fill)}.ui .mb i b{display:block;height:4px;border-radius:2px}
+.ui .tot{font-size:17px;font-weight:700;text-align:right;letter-spacing:-.02em}
+.c1{background:#0a84ff}.c2{background:#30b0c7}.c3{background:#34c759}.c4{background:#af52de}
+.lg4{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-top:10px}.lg4 i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.uq{font-size:24px;font-weight:700;letter-spacing:-.03em;line-height:1.25;margin:10px 0 4px}
+.s4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.s4>div{background:var(--fill);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--sub)}
+.s4 b{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx);font-weight:600}.s4 b i{width:8px;height:8px;border-radius:2px}.s4 b span{margin-left:auto;font-size:18px}
+.s4 p{margin:4px 0 0;line-height:1.45}.warn{color:var(--pain);font-size:12px;margin-top:10px}
+.um{width:100%;border-collapse:collapse;font-size:12px}.um th,.um td{padding:8px;border-bottom:.5px solid var(--ln);text-align:left;vertical-align:top}
+.um td{cursor:pointer;border-radius:8px}.um td:hover{background:var(--acs)}.um td.cur{background:var(--hl)}.um td.dim{opacity:.35}.um td small{display:block;color:var(--sub)}
+@media(max-width:820px){.ug{grid-template-columns:1fr}.wts{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header><div class="wrap hd"><h1>광고 소재 의사결정 보드</h1>
+<button type="button" class="dbtn" id="dOpen" aria-label="단계 메뉴 열기" aria-controls="drw" aria-expanded="false"><i></i><i></i><i></i></button><span class="cur" id="curStep">1 퍼소나</span></div></header>
+<button type="button" class="edge l" id="edgeL" tabindex="-1"></button><button type="button" class="edge r" id="edgeR" tabindex="-1"></button>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drw" id="drw" aria-label="작업 단계" inert><div class="dh"><b>광고 소재 의사결정 보드</b><button type="button" id="dClose" aria-label="닫기">✕</button></div><div class="note" id="dSrc" style="padding:0 20px 10px"></div><nav aria-label="작업 단계"><button type="button" data-tab="s1" aria-current="step"><span class="dn">1</span><span><b>퍼소나</b><small>리뷰로 고객 고민 찾기</small></span></button><button type="button" data-tab="s2"><span class="dn">2</span><span><b>경쟁사</b><small>빈자리·첫 3초 모으기</small></span></button><button type="button" data-tab="s3"><span class="dn">3</span><span><b>USP</b><small>무슨 말을 첫 3초에</small></span></button><button type="button" data-tab="s4"><span class="dn">4</span><span><b>AI 영상</b><small>3컷 프롬프트</small></span></button><button type="button" data-tab="s5"><span class="dn">5</span><span><b>성과</b><small>어떤 훅이 이겼나</small></span></button></nav></aside>
+<main class="wrap">
+ <section id="s1">
+  <h2 class="pt">고객은 무엇에 아파하고, 무엇에 반했나</h2><p class="ps">우리 제품 리뷰에서 핵심 키워드만 뽑아요.</p>
+  <form class="search" id="sf" role="search"><div class="sb"><label class="sr" for="q">브랜드 - 제품명</label><input id="q" list="ql" placeholder="브랜드 - 제품명" autocomplete="off"></div><datalist id="ql"></datalist><button class="dark">리뷰 분석 보기</button></form>
+  <div class="mkt" id="mkt"></div>
+  <div class="saved" id="saved"></div>
+  <div id="view"></div>
+ </section>
+ <section id="s2" hidden>
+  <h2 class="pt">경쟁사도 같은 말을 하고 있나</h2><p class="ps">우리 핵심 와우 키워드의 빈자리를 찾고, 경쟁사의 첫 3초를 모아요.</p>
+  <div id="cview"></div>
+
+ </section>
+ <section id="s5" hidden>
+  <h2 class="pt">어떤 훅이 이겼나</h2><p class="ps"><b id="pSrc"></b> · 광고 숫자를 적으면 바로 계산해요.</p>
+  <div id="pL"></div>
+ </section>
+ <section id="s4" hidden>
+  <h2 class="pt">확정한 훅으로 AI 영상 만들기</h2><p class="ps"><b id="vSrc"></b> · 3단계에서 확정한 훅이 들어와요.</p>
+  <div class="vb" id="vL"></div>
+ </section>
+ <section id="s3" hidden>
+  <h2 class="pt">USP를 첫 3초에 어떻게 담을까</h2><p class="ps"><b id="uSrc"></b> · 1·2단계 결과가 자동으로 들어와요.</p>
+  <div class="panel" style="margin-bottom:16px"><h3>첫 3초 훅 보드</h3><div id="uHB" style="overflow-x:auto"></div></div>
+  <div class="ub"><span>퍼소나</span><div class="pf" id="uPer"></div></div>
+  <div class="ub"><span>제품</span><div class="pf" id="uProd"></div></div>
+  <div class="ug"><div class="panel"><h3>USP 순위</h3><div class="wts" id="uW"></div><div class="ul" id="uL"></div>
+   <div class="lg4"><span><i class="c1"></i><span class="tip" tabindex="0" data-ti="0">고객이 원함</span></span><span><i class="c2"></i><span class="tip" tabindex="0" data-ti="1">경쟁 빈자리</span></span><span><i class="c3"></i><span class="tip" tabindex="0" data-ti="2">우리 증명</span></span><span><i class="c4"></i><span class="tip" tabindex="0" data-ti="3">맞춤</span></span></div></div>
+   <div class="panel" id="uD"></div></div>
+  <details class="panel" style="margin-top:16px"><summary><b>제품 × 퍼소나 지도</b> <span class="note">칸을 누르면 그 조합으로</span></summary><div style="overflow-x:auto;margin-top:10px" id="uM"></div></details>
+ </section>
+ <footer>공개 자료로 만든 학습용 MVP예요. 조사한 회사와 관계없어요. 퍼소나 이름은 이야기용 가명이에요. </footer>
+</main>
+<div id="tip" role="tooltip"></div><div class="toast" id="toast" role="status"></div>
+<script>
+/* ===== 기본 분석 없음: 1단계 결과는 02_분석결과/*.json 에서 embed_results.py 로 들어와요 ===== */
+const STG=["문제 자각","탐색","비교·의심","구매","첫 사용","재구매·추천"];
+const SRC_DOC="";
+const BUILTIN=[];
+
+/* ===== 저장 ===== */
+const store={get(k){try{return JSON.parse(localStorage.getItem("v2_"+k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem("v2_"+k,JSON.stringify(v))}catch(e){}}};
+let MY=store.get("analyses")||[];           // 내가 붙여 넣은 분석
+let ST=store.get("state")||{cur:"넘버즈인 - 3번 패드",per:"",kw:""};if(/^s[1-5]$|메디큐브/.test(ST.cur||"")){ST.cur="넘버즈인 - 3번 패드";store.set("state",ST)}/* 예전 가장자리 버튼 버그로 저장된 "s3" 지우기 */
+// 리뷰 기준: 시장 + 어디 리뷰를 볼지 (기본: 한국 · 자사몰)
+const MK={"한국":{src:["자사몰만","자사몰 + 올리브영·네이버·쿠팡","자사몰 + 국내 채널 + 리뷰 앱(화해 등)"]}};
+ST.mk=ST.mk&&MK[ST.mk.market]?ST.mk:{market:"한국",src:0};
+const mkOf=a=>a.market||"한국";
+const srcName=()=>MK[ST.mk.market].src[ST.mk.src]||MK[ST.mk.market].src[0];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const keyOf=a=>a.brand.trim()+" - "+a.product.trim();
+const idOf=a=>norm(keyOf(a))+"|"+mkOf(a);
+const norm=s=>String(s||"").toLowerCase().replace(/[\s\-–—_·]/g,"");
+function all(){const m={};BUILTIN.forEach(a=>m[idOf(a)]=a);MY.forEach(a=>m[idOf(a)]=a);return Object.values(m)}
+function findAll(q){const n=norm(q),tk=String(q||"").split(/[\s\-–—]+/).map(norm).filter(Boolean),A=all();
+ let L=A.filter(a=>norm(keyOf(a))==n);if(!L.length)L=A.filter(a=>n&&norm(keyOf(a)).indexOf(n)>=0);if(!L.length&&tk.length)L=A.filter(a=>tk.every(t=>norm(keyOf(a)).indexOf(t)>=0));return L}
+/* ===== 저장소에 저장된 결과 (embed_results.py 가 02_분석결과 JSON을 넣어요. 손으로 고치지 않기) ===== */
+/*__REPO_START__*/const REPO={"voc": [{"brand": "넘버즈인", "product": "3번 패드", "market": "한국", "channel": "자사몰 + 올리브영·네이버·쿠팡", "date": "2026-12-03", "basis": "2026-12-03 웹 검색 결과에 보인 3번 패드 리뷰 요지 7건을 셈(유팡 3·글로우픽 1·일본 앳코스메 2·제품 확인 안 된 글로우픽 1). 자사몰·올리브영·네이버·쿠팡 리뷰는 이 세션에서 페이지 접속이 막혀 0건(못 찾음). 별점 1~3점 리뷰는 못 찾음. 체험단·협찬·적립금 표시는 확인 못 함. 피부 타입·나이 옵션 데이터 없음. '3번 패드'는 판매처마다 '모공제로 화잘먹 패드', '맑은결광 에센스 점보패드' 등 이름이 달라 함께 셈. n이 1~2라서 모두 방향만 보는 용도", "sources": [{"id": "S1", "name": "유팡 리뷰 - 모공제로 화잘먹 패드 [3번]", "url": "https://unpa.me/reviews/443560"}, {"id": "S2", "name": "유팡 리뷰 - 모공제로 화잘먹 패드 [3번]", "url": "https://unpa.me/reviews/454934"}, {"id": "S3", "name": "유팡 리뷰 - 모공제로 화잘먹 패드 [3번]", "url": "https://unpa.me/reviews/431998"}, {"id": "S4", "name": "글로우픽 리뷰 - 넘버즈인 3번 패드", "url": "https://glowpick.com/products/188411/reviews"}, {"id": "S5", "name": "유팡 리뷰 - 3번 맑은결광 에센스 점보패드", "url": "https://unpa.me/reviews/316964"}, {"id": "S6", "name": "앳코스메(일본) - 3번 발효 토너패드 리뷰 (한국 시장 아님, 참고용)", "url": "https://www.cosme.net/variations/1124076/review/"}, {"id": "S7", "name": "글로우픽 표현 리뷰 - 넘버즈인 제품(3번 패드인지 확인 안 됨)", "url": "https://glowpick.com/products/144740/expression?expressionId=41"}], "personas": [{"id": "P1", "name": "화장 전 준비러 지수", "one": "출근 전 메이크업 직전에 패드로 결을 정리하는 사람. 베이스가 모공에 끼고 오후에 뜨는 게 고민", "tension": "화장을 오후까지 매끈하게 두고 싶지만 아침 시간이 짧기 때문에 단계 하나로 끝나는 패드에 기대게 된다", "grade": "해석"}, {"id": "P2", "name": "예민한 날 조심러 하은", "one": "피부가 뒤집힐 때가 있어 자극 없는 패드만 골라 쓰는 사람", "tension": "매일 닦아 내는 관리는 하고 싶지만 따가움이 올까 봐 새 패드를 바로 고르지 못한다", "grade": "해석"}, {"id": "P3", "name": "모공 효과 확인러 민지", "one": "'모공' 이름을 보고 사서 눈에 보이는 변화를 확인하려는 사람", "tension": "모공이 달라진 걸 보고 싶지만 결 정돈 위주의 체감이라서 계속 살지 망설인다", "grade": "가설"}], "keywords": [{"core": "화잘먹", "k": "베이스 들뜸·모공 끼임", "type": "wow", "n": 1, "per": ["P1"], "stage": "문제 자각", "grade": "데이터", "quote": "베이스가 모공에 끼고 오후에 들떠서 써 봤다", "src": ["S1", "S2", "S3"], "hook": "오후 3시 코 옆 파운데이션 갈라짐 클로즈업 → '아침 패드 한 장 바꿨더니'"}, {"core": "화잘먹", "k": "메이크업 전 결 정돈", "type": "wow", "n": 1, "per": ["P1"], "stage": "첫 사용", "grade": "데이터", "quote": "이름 보고 화장 전용으로 샀는데 결 정돈용으로 꽤 만족", "src": ["S1", "S2", "S3"], "hook": "패드로 한 번 닦고 바로 쿠션 톡톡 — 밀림 없는 한 컷"}, {"core": "흡수", "k": "다음 단계 잘 먹음", "type": "wow", "n": 1, "per": ["P1"], "stage": "첫 사용", "grade": "데이터", "quote": "패드 뒤에 세럼·크림이 잘 먹는다", "src": ["S1", "S2", "S3"], "hook": "패드 닦은 쪽과 안 닦은 쪽 볼에 크림 동시에 바르기 비교"}, {"core": "저자극", "k": "예민한 날도 무난", "type": "wow", "n": 1, "per": ["P2"], "stage": "첫 사용", "grade": "데이터", "quote": "민감한 날에도 자극 없이 촉촉하게 끝났다", "src": ["S5"], "hook": "'피부 예민한 날, 오늘도 써도 될까?' 자막 + 망설임 없이 닦는 손"}, {"core": "사용감", "k": "산뜻한 마무리", "type": "wow", "n": 1, "per": ["P1", "P2"], "stage": "첫 사용", "grade": "해석", "quote": "산뜻한 패드라는 평(일본 리뷰, 한국 리뷰로는 확인 못 함)", "src": ["S6"], "hook": "닦은 직후 손등으로 볼 만져 보며 '끈적임 없음' 자막"}, {"core": "자극", "k": "피부 불안정할 때 따가움", "type": "pain", "n": 1, "per": ["P2"], "stage": "첫 사용", "grade": "해석", "quote": "피부가 흔들릴 때는 살짝 따가워서 조심해야 한다(일본 리뷰)", "src": ["S6"], "hook": "'따가울까 봐 못 샀다면' → 팔 안쪽 먼저 닦아 보는 테스트 장면"}, {"core": "자극", "k": "생각보다 따가움", "type": "pain", "n": 1, "per": ["P2"], "stage": "재구매·추천", "grade": "가설", "quote": "생각보다 따갑고 민감성은 비추라는 후기(3번 패드인지 확인 안 됨)", "src": ["S7"], "hook": "민감 피부 사용자가 직접 '나는 이렇게 쓴다' 순서 설명으로 시작"}, {"core": "패드 크기", "k": "요즘 패드보다 작음", "type": "pain", "n": 1, "per": ["P1"], "stage": "첫 사용", "grade": "데이터", "quote": "요즘 큰 패드에 비해 작게 느껴지지만 쓰다 보면 괜찮다", "src": ["S4"], "hook": "패드를 손바닥에 펴서 얼굴 반쪽을 한 번에 닦는 장면으로 크기 걱정 먼저 풀기"}, {"core": "효과 체감", "k": "모공 변화는 잘 모르겠음", "type": "pain", "n": 1, "per": ["P3"], "stage": "재구매·추천", "grade": "가설", "quote": "모공·결에 크게 효과가 있는지 모르겠다(제품 확인 안 됨)", "src": ["S7"], "hook": "'모공이 사라진다'가 아니라 '화장이 덜 뜬다'로 약속을 바꾼 첫 자막"}, {"core": "효과 체감", "k": "모공보다 결 정돈 위주", "type": "pain", "n": 1, "per": ["P3"], "stage": "비교·의심", "grade": "해석", "quote": "3번 라인은 모공 노폐물·결 정돈에 집중한 제품이라는 설명 → 모공 기대와 어긋날 수 있음", "src": ["S4"], "hook": "모공 확대 화면 대신 손끝으로 볼 결 쓸어 보기 ASMR"}, {"core": "이름 혼동", "k": "판매처마다 다른 이름", "type": "pain", "n": 0, "per": ["P3"], "stage": "탐색", "grade": "해석", "quote": "같은 3번 패드가 '모공제로 화잘먹 패드'·'맑은결광 점보패드' 등 이름이 여럿(출처 제목 기준, 리뷰 근거 없음)", "src": ["S1", "S5"], "hook": "패키지 숫자 '3'을 크게 잡고 '3번 = 화장 전 패드' 한 줄로 정리"}], "_file": "02_분석결과/06_넘버즈인_3번패드_VOC.json", "_sig": "1b1fe6bb92c6"}], "chk": [{"brand": "넘버즈인", "product": "3번 패드", "market": "한국", "date": "2026-12-03", "cells": {"메디힐": {"화잘먹": null, "흡수": null, "저자극": null, "사용감": null}, "마몽드": {"화잘먹": null, "흡수": null, "저자극": null, "사용감": null}, "이즈앤트리": {"화잘먹": null, "흡수": null, "저자극": null, "사용감": null}}, "evidence": {"메디힐": {"화잘먹": "패드 광고·상세페이지 확인 못 함. 리뷰 검색만 됨(마데카소사이드 흔적 패드 리뷰 https://unpa.me/reviews/385665)", "흡수": "패드 광고·상세페이지 확인 못 함", "저자극": "광고 문구는 못 찾음. 히알루론산 속보습 패드 리뷰에 '민감 피부도 부담 없음' 평가만 있음 https://unpa.me/reviews/412427", "사용감": "패드 광고·상세페이지 확인 못 함"}, "마몽드": {"화잘먹": "패드 광고는 못 찾음. 선케어 2종을 '화잘먹'으로 알린 보도자료는 있음(패드 아님) https://www.cosinkorea.com/mobile/article.html?no=58089", "흡수": "패드 광고·상세페이지 확인 못 함", "저자극": "패드 광고·상세페이지 확인 못 함 (로즈워터 토너패드 리뷰 페이지만 검색됨 https://unpa.me/reviews/59257)", "사용감": "패드 광고·상세페이지 확인 못 함"}, "이즈앤트리": {"화잘먹": "광고·상세페이지 확인 못 함", "흡수": "광고·상세페이지 확인 못 함", "저자극": "광고 문구는 못 찾음. 히아루론산 토너 리뷰에 '무향·순함' 평가만 있음(패드 아님) https://unpa.me/reviews/64341", "사용감": "광고·상세페이지 확인 못 함 (어니언 뉴페어 클리어 패드 리뷰 페이지만 검색됨 https://unpa.me/reviews/337849)"}}, "hooks": {"메디힐": "못 찾음 (이 세션에서 메타 광고 라이브러리·틱톡 접속 불가)", "마몽드": "못 찾음 (이 세션에서 메타 광고 라이브러리·틱톡 접속 불가)", "이즈앤트리": "못 찾음 (이 세션에서 메타 광고 라이브러리·틱톡 접속 불가)"}, "_file": "02_분석결과/넘버즈인3번패드_키워드_경쟁사광고_체크.json", "_sig": "1d446dd45041"}]};/*__REPO_END__*/
+(function(){const seen=store.get("repoSeen")||[];let last=null;
+ REPO.voc.forEach(r=>{if(!r||!r._sig||seen.indexOf(r._sig)>=0||!r.brand||!r.product||!Array.isArray(r.keywords))return;
+  const a={...r,market:MK[r.market]?r.market:"한국",keywords:r.keywords.filter(k=>k&&k.k).map(k=>({...k,type:k.type=="wow"?"wow":"pain",n:+k.n||1,per:Array.isArray(k.per)?k.per:[],src:Array.isArray(k.src)?k.src:[],stage:STG.includes(k.stage)?k.stage:""})),personas:Array.isArray(r.personas)?r.personas:[],sources:Array.isArray(r.sources)?r.sources:[]};
+  MY=MY.filter(b=>idOf(b)!=idOf(a));MY.unshift(a);seen.push(r._sig);last=a});
+ if(last){store.set("analyses",MY);store.set("repoSeen",seen);ST.cur=keyOf(last);ST.mk.market=MK[last.market]?last.market:"한국";ST.per="";ST.kw="";store.set("state",ST)}})();
+function repoChk(a){return REPO.chk.find(c=>c&&c.brand&&c.product&&norm(c.brand+" - "+c.product)==norm(keyOf(a))&&(!c.market||c.market==mkOf(a)))}
+const tf=v=>v===true||v=="y"||v=="씀"?"y":v===false||v=="n"||v=="안 씀"?"n":"";
+const isMine=(a,b)=>norm(b)==norm(a.brand);
+function lnk(t){return esc(t).replace(/https:\/\/[^\s)<"]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u.slice(8,46)+(u.length>46?"…":"")+'</a>')}
+function evOf(a,b,k){const s=cst(a),r=repoChk(a);return((s.ev||{})[b]||{})[k]||(((r||{}).evidence||{})[b]||{})[k]||""}
+function cntOf(a,b,k){const s=cst(a),r=repoChk(a),c=((s.cnt||{})[b])||(((r||{}).counts||{})[b]);if(!c||!(+c._ads>0)||c[k]==null||c[k]==="")return null;return{y:+c[k]||0,t:+c._ads}}
+function srchLinks(a,b,kw){const mk=mkOf(a),c=mk=="한국"?"KR":"US",bn=mk=="한국"?b:enOf(b,mk),q=(bn+" "+kw).trim(),e=encodeURIComponent,tag=s=>String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+ return[["메타 광고 라이브러리","https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country="+c+"&q="+e(q)+"&search_type=keyword_unordered","지금 집행 중인 광고 ("+c+")"],
+ ["메타 광고 (브랜드 전체)","https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country="+c+"&q="+e(bn)+"&search_type=keyword_unordered","오래 돌아간 광고 찾기"],
+ ["인스타 검색","https://www.instagram.com/explore/search/keyword/?q="+e(q),"릴스·게시물"],
+ ["인스타 #"+tag(bn),"https://www.instagram.com/explore/tags/"+e(tag(bn))+"/","브랜드 해시태그"],
+ ...(kw?[["인스타 #"+tag(kw),"https://www.instagram.com/explore/tags/"+e(tag(kw))+"/","키워드 해시태그"]]:[]),
+ ["틱톡 검색","https://www.tiktok.com/search/video?q="+e(q),"영상"]]}
+const STOPW=new Set("광고 영상 일 넘게 집행 시작 예 있음 함 및 등 그리고 바로 정말 진짜 the a an and to of for with is".split(" "));
+function words(t){return String(t||"").split(/[\s,.;:!?·\/()"'“”‘’~\-|\[\]]+/).map(w=>w.replace(/(으로|에서|까지|부터|은|는|이|가|을|를|에|도|로|와|과|의)$/,"")).map(w=>w.toLowerCase()).filter(w=>w.length>=2&&!STOPW.has(w)&&!/^\d+$/.test(w))}
+function hooksAll(a,s){return s.hooks.concat((((repoChk(a)||{}).ads)||[]).filter(x=>x&&/^https:\/\//.test(x.url||"")).map(x=>({...x,repo:1})))}
+function hookInsight(a,s,W){const H=hooksAll(a,s);if(!H.length)return null;const wc={},per={},hb={};
+ H.forEach(h=>{const txt=(h.txt||"")+" "+(h.memo||"");new Set(words(txt)).forEach(w=>{wc[w]=(wc[w]||0)+1});(hb[h.brand]=hb[h.brand]||{})[h.hook]=(hb[h.brand][h.hook]||0)+1;
+  W.forEach(g=>{const keys=[g.core].concat(...g.items.map(k=>String(k.k).split(/[·\/]/))).map(x=>x.trim()).filter(x=>x.length>=2);if(keys.some(k=>txt.indexOf(k)>=0))per[g.core]=(per[g.core]||0)+1})});
+ const top=Object.keys(wc).sort((x,y)=>wc[y]-wc[x]).slice(0,8).map(w=>[w,wc[w]]);
+ const bTop=Object.keys(hb).map(b=>{const o=hb[b],k=Object.keys(o).sort((x,y)=>o[y]-o[x])[0];return[b,k,o[k]]});
+ return{n:H.length,top,per,miss:W.map(g=>g.core).filter(c=>!per[c]),bTop}}
+function htOf(a,b){const s=cst(a),r=repoChk(a);return(s.htxt||{})[b]||((r||{}).hooks||{})[b]||""}
+function find(q){const L=findAll(q);return L.find(a=>mkOf(a)==ST.mk.market)||null}
+function findOther(q){const L=findAll(q);return L.find(a=>mkOf(a)!=ST.mk.market)||null}
+function toast(m,act,fn){const el=$("toast");el.textContent=m;if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{el.style.display="none";fn()};el.appendChild(b)}el.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display="none",act?6000:2000)}
+function save(){store.set("state",ST)}
+function parseQ(q){const p=q.split(/\s+[-–—]\s+|\s*[-–—]\s*/);return{brand:(p[0]||"").trim(),product:(p.slice(1).join(" ")||"").trim()}}
+
+/* ===== 그리기 ===== */
+function draw(){
+ const A=all();
+ $("ql").innerHTML=A.map(a=>'<option value="'+esc(keyOf(a))+'">').join("");
+ $("saved").innerHTML='<span>분석 있음</span>'+A.map(a=>'<button type="button" data-go="'+esc(keyOf(a))+'" data-gm="'+esc(mkOf(a))+'" aria-pressed="'+(norm(keyOf(a))==norm(ST.cur)&&mkOf(a)==ST.mk.market)+'">'+esc(keyOf(a))+' <small>'+esc(mkOf(a))+'</small></button>').join("");
+ $("mkt").innerHTML='<span>리뷰 기준</span><select id="mMarket" aria-label="시장">'+Object.keys(MK).map(m=>'<option'+(m==ST.mk.market?" selected":"")+'>'+m+'</option>').join("")+'</select><select id="mSrc" aria-label="어디 리뷰를 볼지">'+MK[ST.mk.market].src.map((s,i)=>'<option value="'+i+'"'+(i==ST.mk.src?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select><span class="note">분석 프롬프트와 화면이 이 기준으로 바뀌어요</span>';
+ $("mMarket").onchange=function(){ST.mk={market:this.value,src:0};ST.per="";ST.kw="";save();draw()};
+ $("mSrc").onchange=function(){ST.mk.src=+this.value;save();draw()};
+ const a=find(ST.cur);$("q").value=ST.cur;
+ if(!a){drawMake(ST.cur);return}
+ const P=a.personas||[],K=a.keywords||[],pers=ST.per&&P.some(p=>p.id==ST.per)?ST.per:"";
+ const G=groups(K),on=g=>!pers||g.per.indexOf(pers)>=0;
+ const mx=Math.max(1,...G.map(g=>g.n));
+ const side=t=>G.filter(g=>g.type==t).sort((x,y)=>(on(y)-on(x))||(y.n-x.n));
+ const row=(g,t)=>{const w=Math.max(6,g.n/mx*100),lab='<span class="lab">'+esc(g.core)+(g.items.length>1?'<span class="g">세부 '+g.items.length+'</span>':'')+'</span>',bar='<span class="bar"><i style="width:'+w+'%"></i></span>',n='<span class="n">'+g.n+'</span>';
+  return'<button type="button" class="row'+(on(g)?"":" dim")+'" data-k="'+esc(g.id)+'" aria-pressed="'+(ST.kw==g.id)+'" aria-label="'+(t=="pain"?"페인":"와우")+' '+esc(g.core)+', 근거 '+g.n+'">'+(t=="pain"?lab+bar+n:n+bar+lab)+'</button>'};
+ const pain=side("pain"),wow=side("wow"),src=a.sources||[];
+ const top=(L)=>{const T=L.filter(on).slice(0,3),m=Math.max(1,...T.map(g=>g.n));return T.map(g=>'<button type="button" class="hw '+g.type+'" data-k="'+esc(g.id)+'" style="font-size:'+(18+Math.round(g.n/m*14))+'px">'+esc(g.core)+'<small>'+g.n+'</small></button>').join("")||'<span class="empty">없음</span>'};
+ let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta"><b>기준 '+esc(mkOf(a))+' · '+esc(a.channel||"채널 못 찾음")+'</b> · 분석일 '+esc(a.date||"못 찾음")+' · 출처 '+src.length+'곳 · 숫자 = '+esc(a.basis||"근거 수")+'</div></div>'+
+ '<div class="tools"><button type="button" id="cpP">이 제품 다시 분석 프롬프트 복사</button><button type="button" id="dlJ">분석 파일 저장</button>'+(BUILTIN.some(b=>idOf(b)==idOf(a))&&!MY.some(b=>idOf(b)==idOf(a))?'':'<button type="button" id="delA">이 분석 지우기</button>')+'</div></div>'+
+ '<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(a.brand,a.product))+'</textarea></details>'+
+ '<div class="pf" role="group" aria-label="퍼소나로 거르기"><button type="button" data-per="" aria-pressed="'+(!pers)+'">모든 퍼소나</button>'+P.map(p=>'<button type="button" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'">'+esc(p.id+" "+p.name)+'</button>').join("")+'</div>'+
+ '<div class="hero"><div class="hs pain"><b>− 핵심 페인'+(pers?' · '+esc(pers):'')+'</b><div>'+top(pain)+'</div></div><div class="hs wow"><b>+ 핵심 와우'+(pers?' · '+esc(pers):'')+'</b><div>'+top(wow)+'</div></div></div>'+
+ '<div class="grid"><div class="panel"><h3>핵심 키워드 전체 <span class="note">같은 뜻은 하나로 묶었어요 · 숫자 = 근거 합계</span></h3>'+
+ '<div class="bal"><div class="side l"><h4><span>− 페인 '+pain.length+'</span></h4>'+pain.map(g=>row(g,"pain")).join("")+'</div><div class="side r"><h4><span>+ 와우 '+wow.length+'</span></h4>'+wow.map(g=>row(g,"wow")).join("")+'</div></div>'+
+ '<div class="axisnote"><span>← 길수록 많이 나온 불만</span><span>'+(pers?esc(pers)+'와 관계없는 키워드는 흐리게':'키워드를 누르면 오른쪽에 세부 근거가 나와요')+'</span><span>많이 나온 칭찬 →</span></div>'+
+ '<div class="jr" aria-label="고객 여정 단계별 핵심 키워드">'+STG.map(s=>'<div class="st"><b>'+s+'</b>'+G.filter(g=>g.stages.indexOf(s)>=0).map(g=>'<button type="button" class="kc '+g.type+(on(g)?"":" dim")+'" data-k="'+esc(g.id)+'">'+esc(g.core)+'</button>').join("")+'</div>').join("")+'</div></div>'+
+ '<div class="panel det" id="det" aria-live="polite"></div></div>'+
+ '<div class="pers">'+P.map(p=>{const pg=G.filter(g=>g.per.indexOf(p.id)>=0).sort((x,y)=>y.n-x.n);return'<button type="button" class="pc" data-per="'+esc(p.id)+'" aria-pressed="'+(pers==p.id)+'"><b>'+esc(p.id+" "+p.name)+'</b><div class="one">'+esc(p.one)+' · ['+esc(p.grade||"가설")+']</div><p class="ten">'+esc(p.tension)+'</p>'+
+  pg.filter(g=>g.type=="pain").slice(0,2).map(g=>'<span class="kc pain">'+esc(g.core)+'</span>').join("")+pg.filter(g=>g.type=="wow").slice(0,2).map(g=>'<span class="kc wow">'+esc(g.core)+'</span>').join("")+'</button>'}).join("")+'</div>'+
+ '<details class="raw"><summary>표로 보기 (세부 키워드) · 출처</summary><table style="width:100%;border-collapse:collapse;margin-top:6px">'+
+ '<tr><th align=left>구분</th><th align=left>핵심</th><th align=left>세부 키워드</th><th>근거</th><th align=left>퍼소나</th><th align=left>단계</th><th align=left>등급</th><th align=left>요지</th></tr>'+
+ K.map(k=>'<tr><td>'+(k.type=="pain"?"페인":"와우")+'</td><td>'+esc(k.core||k.k)+'</td><td>'+esc(k.k)+'</td><td align=center>'+esc(k.n)+'</td><td>'+esc((k.per||[]).join(", "))+'</td><td>'+esc(k.stage)+'</td><td>'+esc(k.grade)+'</td><td>'+esc(k.quote)+'</td></tr>').join("")+'</table>'+
+ '<p>'+src.map(s=>esc(s.id)+' '+(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name))).join("<br>")+(BUILTIN.includes(a)?'<br>기본 분석 원천: '+SRC_DOC:'')+'</p></details>';
+ $("view").innerHTML=o;
+ drawDet(a,G.find(g=>g.id==ST.kw)||pain[0]||wow[0]);
+ $("cpP").onclick=()=>copy(promptFor(a.brand,a.product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
+ $("dlJ").onclick=()=>dl(keyOf(a).replace(/[\\/:*?"<>|\s]/g,"_")+"_리뷰분석.json",JSON.stringify(a,null,1));
+ if($("delA"))$("delA").onclick=()=>{const keep=MY.slice();MY=MY.filter(b=>idOf(b)!=idOf(a));store.set("analyses",MY);draw();toast("분석을 지웠어요","되돌리기",()=>{MY=keep;store.set("analyses",MY);draw()})};
+}
+/* 같은 뜻(core)끼리 묶기: 핵심 키워드 하나 = 세부 키워드 여러 개 */
+function groups(K){const m={};K.forEach(k=>{const c=String(k.core||k.k).trim(),id=k.type+"|"+c;const g=m[id]||(m[id]={id,core:c,type:k.type,n:0,items:[],per:[],stages:[]});
+ g.n+=(+k.n||1);g.items.push(k);(k.per||[]).forEach(p=>{if(g.per.indexOf(p)<0)g.per.push(p)});if(k.stage&&g.stages.indexOf(k.stage)<0)g.stages.push(k.stage)});
+ return Object.values(m).map(g=>{g.items.sort((x,y)=>(+y.n||0)-(+x.n||0));return g})}
+function drawDet(a,g){const el=$("det");if(!g){el.innerHTML='<div class="empty">키워드가 없어요.</div>';return}
+ const pn=g.per.map(id=>{const p=(a.personas||[]).find(x=>x.id==id);return p?p.id+" "+p.name:id});
+ const sn=id=>{const s=(a.sources||[]).find(x=>x.id==id);return s?(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name)):esc(id)};
+ el.innerHTML='<span class="tag">'+(g.type=="pain"?"− 핵심 페인":"+ 핵심 와우")+'</span><span class="tag">근거 합계 '+g.n+'</span>'+
+ '<div class="big '+g.type+'">'+esc(g.core)+'</div><div class="note">'+esc(pn.join(", ")||"퍼소나 없음")+' · '+esc(g.stages.join(", ")||"단계 없음")+'</div>'+
+ '<ol class="subs">'+g.items.map(k=>'<li><b>'+esc(k.k)+'</b> <span class="tag">근거 '+esc(k.n)+'</span><span class="tag">['+esc(k.grade||"가설")+']</span><div>'+esc(k.quote||"요지 못 찾음")+'</div><div class="note">출처: '+((k.src||[]).map(sn).join(", ")||"못 찾음")+'</div>'+(k.hook?'<div class="hook"><small>광고 첫 3초 (아이디어·가정)</small>'+esc(k.hook)+'</div>':'')+'</li>').join("")+'</ol>'}
+
+/* ===== 분석이 없을 때: Claude 채팅용 프롬프트 → 결과 붙여 넣기 ===== */
+function promptFor(brand,product){return`# 역할
+너는 퍼소나·UX 리서치 전문가이자 K뷰티 퍼포먼스 마케터야. (퍼소나 분석 워크플로우 중 Phase 1 VOC 코딩 + Phase 4 페인포인트 딥다이브만 실행)
+
+# 대상
+- 브랜드: ${brand}
+- 제품: ${product}
+${ST.mk.market=="한국"?`- 시장: 한국 (한국어 리뷰)
+- 리뷰 기준: ${srcName()}
+- 자사몰 = ${brand} 공식 온라인몰. 자사몰 상품 상세의 리뷰(별점·포토 리뷰·피부 타입/고민 옵션)를 가장 먼저 봐.${ST.mk.src>0?`
+- 함께 볼 국내 채널: 올리브영, 네이버 스마트스토어·네이버 쇼핑, 쿠팡${ST.mk.src>1?", 화해":""} (자사몰과 따로 세고, 채널 이름을 출처에 적어)`:""}`:`- 시장: 미국·유럽
+- 리뷰 기준: ${srcName()}${ST.mk.src==1?`
+- 자사몰 = ${brand} 미국·유럽 공식 온라인몰 리뷰만 봐.`:`
+- 채널: Amazon, Ulta, TikTok Shop, Sephora, Reddit(r/AsianBeauty, r/SkincareAddiction, r/koreanskincare)`}`}
+- 데이터: 웹 검색이 되면 위 기준의 리뷰를 직접 찾아서 쓰고, 안 되면 내가 붙여 넣는 리뷰만 써.
+
+# 규칙 (꼭 지키기)
+1. 모든 키워드에 근거 등급: 데이터(원천에서 직접 확인) / 해석(데이터 기반 추론) / 가설(데이터 없음).
+2. 자료에 없는 숫자·가격·후기를 만들지 마. 리뷰 원문을 길게 옮기지 말고 한 줄 요지만.
+3. n 은 실제로 센 근거 수. 무엇을 셌는지 basis 에 적어 (예: "Amazon 리뷰 120건 중 언급 수").
+4. 키워드는 두 층으로: core = 핵심 키워드 1~2단어(6글자 이내, 예: "향", "자극", "즉각 효과", "가성비") / k = 세부 표현(예: "에센셜오일·향"). 같은 뜻은 같은 core로 묶고, core는 페인·와우 각각 3~5개만 남겨.
+5. 퍼소나는 행동·상황으로 정의하고 이름은 가명. tension 은 "~하고 싶지만 ~때문에 ~하다".
+6. 의약적 효능 표현(치료·재생 등) 금지.
+7. 자사몰 리뷰는 적립금·체험단 때문에 좋은 말 쪽으로 치우칠 수 있어. 별점 1~3점 리뷰를 먼저 따로 보고, 체험단·협찬·적립금 표시 리뷰는 빼거나 따로 세서 basis 에 적어.
+8. 리뷰에 피부 타입·고민·나이대 옵션이 있으면 퍼소나를 나눌 때 그걸 근거로 써.
+
+# 할 일
+- 핵심 페인(불만·이탈 이유) 3~5개, 핵심 와우(반한 점·구매 이유) 3~5개. 각 핵심 아래 세부 표현은 1~3개
+- 퍼소나 2~4개와 각 키워드가 어느 퍼소나·어느 여정 단계 얘기인지
+- 키워드마다 광고 첫 3초 아이디어 한 줄
+
+# 출력: 아래 JSON 하나만 (설명 없이, 코드블록 하나)
+- Claude Code(이 저장소)에서 하면: work/MVP_kr/02_분석결과/ 에 .json 파일로 저장하고 python3 work/MVP_kr/03_MVP/build/embed_results.py 를 돌려 MVP_개선.html 에 넣은 뒤 커밋해. 채팅에는 JSON을 붙이지 마.
+{"brand":"${brand}","product":"${product}","market":"${ST.mk.market}","channel":"${srcName()}","date":"YYYY-MM-DD","basis":"무엇을 셌는지",
+"sources":[{"id":"S1","name":"출처 이름","url":"https://..."}],
+"personas":[{"id":"P1","name":"가명","one":"한 줄 정의","tension":"~하고 싶지만 ~때문에 ~하다","grade":"데이터|해석|가설"}],
+"keywords":[{"core":"핵심 1~2단어","k":"세부 표현","type":"pain 또는 wow","n":3,"per":["P1"],"stage":"${STG.join("|")} 중 하나","grade":"데이터|해석|가설","quote":"한 줄 요지","src":["S1"],"hook":"광고 첫 3초 아이디어"}]}`}
+function drawMake(q){const {brand,product}=parseQ(q),ok=brand&&product,e=encodeURIComponent(brand+" "+product),ot=findOther(q),kr=ST.mk.market=="한국";
+ const links=kr?[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" 공식몰 "+product+" 리뷰")],["올리브영","https://www.oliveyoung.co.kr/store/search/getSearchMain.do?query="+e],["네이버 쇼핑","https://search.shopping.naver.com/search/all?query="+e],["쿠팡","https://www.coupang.com/np/search?q="+e]]
+  :[["자사몰 찾기","https://www.google.com/search?q="+encodeURIComponent(brand+" official site "+product+" reviews")],["아마존 리뷰","https://www.amazon.com/s?k="+e],["Ulta","https://www.ulta.com/search?search="+e],["Reddit","https://www.reddit.com/search/?q="+e],["틱톡","https://www.tiktok.com/search/video?q="+e+"%20review"]];
+ $("view").innerHTML='<div class="rh"><div><h2>'+esc(brand||"브랜드")+' <span>·</span> '+esc(product||"제품명")+'</h2><div class="meta"><b>기준 '+esc(ST.mk.market)+' · '+esc(srcName())+'</b> · 아직 이 기준의 분석이 없어요. Claude 채팅으로 분석해서 결과를 붙여 넣으면 키워드 화면이 만들어져요.</div></div></div>'+
+ (ot?'<p class="other">'+esc(mkOf(ot))+' 기준 분석은 있어요. <button type="button" data-go="'+esc(keyOf(ot))+'" data-gm="'+esc(mkOf(ot))+'">'+esc(mkOf(ot))+' 분석 보기</button></p>':'')+
+ (ok?'':'<p class="err">"브랜드 - 제품명" 처럼 가운데에 - 를 넣어 주세요. 예: 아누아 - 어성초 77 토너</p>')+
+ '<div class="grid"><div class="panel mk"><h3>분석 만들기</h3><ol>'+
+ '<li><b>프롬프트 복사</b> — 퍼소나 분석 스킬(master_prompt)의 리뷰 분석·페인포인트 딥다이브 단계만 뽑은 프롬프트예요.<div style="margin-top:6px"><button type="button" class="dark" id="cpP"'+(ok?"":" disabled")+'>분석 프롬프트 복사</button></div>'+(ok?'<details class="pbox" id="pbox"><summary>분석 프롬프트 보기 (직접 복사하기)</summary><textarea readonly aria-label="분석 프롬프트">'+esc(promptFor(brand,product))+'</textarea></details>':'')+'</li>'+
+ '<li><b>Claude 채팅에 붙여 넣기</b> — 웹 검색을 켜 두면 Claude가 리뷰를 직접 찾아요. 리뷰를 직접 모았다면 프롬프트 뒤에 같이 붙여 넣어요.<div class="src">'+(ok?links.map(l=>'<a href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+' ↗</a>').join(""):"")+'</div></li>'+
+ '<li><b>결과 붙여 넣기</b> — Claude가 준 JSON을 그대로 붙여 넣고 저장해요.<textarea id="pj" placeholder="{ &quot;brand&quot;: ... }" aria-label="분석 결과 JSON"></textarea><div id="pe" class="err"></div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="dark" id="auA" title="구독 안에서 처리돼요 (API 요금 없음)">Claude Code에 맡기기 (명령 복사)</button><button type="button" id="svA">붙여 넣은 결과 저장</button><label style="font-size:12px;border:1px solid var(--ln);border-radius:8px;padding:6px 12px;cursor:pointer">분석 파일 불러오기<input type="file" id="ldA" accept=".json" hidden></label></div></li></ol></div>'+
+ '<div class="panel"><h3>이렇게 보여요</h3><p class="empty">왼쪽은 불만(페인), 오른쪽은 칭찬(와우) 키워드예요. 막대가 길수록 많이 나온 말이고, 퍼소나를 고르면 그 퍼소나 얘기만 진하게 남아요. 아래 줄은 고객 여정 단계별로 어떤 키워드가 나오는지 보여 줘요.</p><p class="empty">예시는 위 "분석 있음"의 <b>넘버즈인 - 3번 패드</b>를 눌러 보세요.</p></div></div>';
+ if(ok)$("cpP").onclick=()=>copy(promptFor(brand,product),"분석 프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요","pbox");
+ $("svA").onclick=()=>addAnalysis($("pj").value,{brand,product});$("auA").onclick=()=>ccCopy("/review-analysis "+brand+" - "+product+" | "+ST.mk.market+" | "+srcName());
+ $("ldA").onchange=function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=()=>addAnalysis(r.result,{brand,product});r.readAsText(f,"utf-8");this.value=""}}
+function addAnalysis(txt,fb){const pe=$("pe");try{
+ const m=String(txt).match(/\{[\s\S]*\}/);if(!m)throw"JSON을 찾지 못했어요. Claude 답에서 { 로 시작하는 부분을 통째로 붙여 넣어 주세요.";
+ const a=JSON.parse(m[0]);a.brand=a.brand||fb.brand;a.product=a.product||fb.product;a.market=MK[a.market]?a.market:ST.mk.market;a.channel=a.channel||srcName();
+ if(!a.brand||!a.product)throw"brand, product 가 비어 있어요.";
+ if(!Array.isArray(a.keywords)||!a.keywords.length)throw"keywords 가 비어 있어요.";
+ a.keywords=a.keywords.filter(k=>k&&k.k).map(k=>({...k,type:k.type=="wow"?"wow":"pain",n:+k.n||1,per:Array.isArray(k.per)?k.per:[],src:Array.isArray(k.src)?k.src:[],stage:STG.includes(k.stage)?k.stage:""}));
+ a.personas=Array.isArray(a.personas)?a.personas:[];a.sources=Array.isArray(a.sources)?a.sources:[];
+ MY=MY.filter(b=>idOf(b)!=idOf(a));MY.unshift(a);store.set("analyses",MY);ST.cur=keyOf(a);ST.mk.market=a.market;ST.per="";ST.kw="";save();draw();toast("분석을 저장했어요")
+}catch(e){if(pe)pe.textContent=typeof e=="string"?e:"JSON 형식이 맞지 않아요. 따옴표·쉼표가 빠졌는지 확인해 주세요. ("+e.message+")"}}
+
+/* ===== Claude Code 에 맡기기: 구독 안에서 (API 요금 없음). 한 줄 명령만 복사 ===== */
+function ccCopy(cmd){copy(cmd,"복사했어요 → Claude Code에 붙여 넣고 Enter. 끝나면 이 페이지를 새로 고침하세요")}
+/* ===== 공통 ===== */
+function copy(t,m,box){let ok=false;const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(ta);ta.select();
+ try{ok=document.execCommand("copy")}catch(e){}ta.remove();if(ok){toast(m);return}
+ const fail=()=>{if(box){const d=$(box);d.open=true;const x=d.querySelector("textarea");x.focus();x.select();toast("자동 복사가 막혀 있어요. 선택된 글을 Ctrl+C (폰은 길게 눌러 복사) 하세요")}else toast("복사하지 못했어요")};
+ try{navigator.clipboard.writeText(t).then(()=>toast(m),fail)}catch(e){fail()}}
+function dl(name,txt){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$("sf").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q)return;const a=find(q);ST.cur=a?keyOf(a):q;ST.per="";ST.kw="";save();draw()};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){ST.cur=g.dataset.go;if(g.dataset.gm&&MK[g.dataset.gm]&&g.dataset.gm!=ST.mk.market)ST.mk={market:g.dataset.gm,src:0};ST.per="";ST.kw="";save();draw();return}
+ const p=e.target.closest("[data-per]");if(p&&$("view").contains(p)){ST.per=ST.per==p.dataset.per?"":p.dataset.per;save();draw();return}
+ const k=e.target.closest("[data-k]");if(k){ST.kw=k.dataset.k;save();const a=find(ST.cur);document.querySelectorAll('.row').forEach(r=>r.setAttribute("aria-pressed",r.dataset.k==ST.kw));drawDet(a,groups(a.keywords).find(g=>g.id==ST.kw))}});
+/* 마우스를 올리면 근거 요약 */
+document.addEventListener("mouseover",e=>{const r=e.target.closest(".row,.kc[data-k],.hw"),tip=$("tip");if(!r){tip.style.display="none";return}const a=find(ST.cur),g=a&&groups(a.keywords).find(x=>x.id==r.dataset.k);if(!g)return;
+ tip.innerHTML='<b>'+(g.type=="pain"?"− ":"+ ")+esc(g.core)+'</b> · 근거 합계 '+g.n+'<br>'+g.items.map(k=>esc(k.k)).join(" · ");tip.style.display="block"});
+document.addEventListener("mousemove",e=>{const t=$("tip");if(t.style.display=="block"){t.style.left=Math.min(innerWidth-270,e.clientX+12)+"px";t.style.top=(e.clientY+14)+"px"}});
+
+/* ===== 2 경쟁사 (가볍게): ① 우리 핵심 와우 키워드의 빈자리 체크 ② 경쟁사 첫 3초 훅 모으기 ===== */
+// 후보 경쟁사는 예시(가정). 같은 시장·같은 제품군에서 3~5곳만 골라요.
+const CAND={"한국":[["아누아","Anua"],["메디힐","Mediheal"],["넘버즈인","numbuzin"],["라운드랩","Round Lab"],["토리든","Torriden"],["이즈앤트리","Isntree"],["닥터지","Dr.G"],["코스알엑스","COSRX"]]};
+const PRE={};
+const HOOKS=["문제 공감","결과 먼저","질문","감각 (텍스처·ASMR)","인물 (후기·크리에이터)","실험·증명","반전","기타"];
+let CS=store.get("comp")||{};
+const ckey=a=>keyOf(a)+"|"+mkOf(a);
+function cst(a){const k=ckey(a);if(!CS[k]){const c=CAND[mkOf(a)]||CAND["한국"];CS[k]={brands:PRE[k]?["아누아","라로슈포제","라네즈","디오디너리"]:c.slice(0,4).map(x=>x[0]),cells:{},hooks:[]}}return CS[k]}
+function csave(){store.set("comp",CS)}
+function cellOf(a,brand,core){const s=cst(a),v=(s.cells[brand]||{})[core];if(v)return{v,auto:false};const q=cntOf(a,brand,core);if(q)return{v:q.y>0?"y":"n",auto:"숫자"};const r=repoChk(a),rv=r&&r.cells&&r.cells[brand]?tf(r.cells[brand][core]):"";if(rv)return{v:rv,auto:"파일"};const p=(PRE[ckey(a)]||{})[core];return p&&p[brand]?{v:p[brand],auto:true}:{v:"u",auto:false}}
+function enOf(brand,mk){const x=(CAND[mk]||[]).concat(CAND["한국"]).find(c=>c[0]==brand);return x?x[1]:brand}
+function adLinks(brand,mk){const en=encodeURIComponent(enOf(brand,mk)),c=mk=="한국"?"KR":"US";
+ return'<a href="https://www.facebook.com/ads/library/?active_status=all&ad_type=all&country='+c+'&q='+en+'&search_type=keyword_unordered" target="_blank" rel="noopener">메타 광고</a> · <a href="https://www.tiktok.com/search/video?q='+en+'" target="_blank" rel="noopener">틱톡</a>'}
+function gapOf(a,core){const s=cst(a);let y=0,n=0,u=0;s.brands.forEach(b=>{const v=cellOf(a,b,core).v;v=="y"?y++:v=="n"?n++:u++});return{y,n,u}}
+/* 2단계 안 3페이지: 하단 탭바 + 이전/다음 */
+let CPG=+(store.get("cpg")||0);const CPN=["① 와우 비교","② 첫 3초","③ USP로 넘길 것"];
+function cPage(el){const g=el.querySelector(".cgrid");if(!g)return;const K=[...g.children],pg=c=>{if(c.classList.contains("handoff"))return 2;const t=(c.querySelector("h3")||{}).textContent||"";return t.indexOf("②")==0?1:0};
+ CPG=Math.min(2,Math.max(0,CPG));K.forEach(c=>{const i=pg(c);c.hidden=i!=CPG;c.classList.toggle("pgin",i==CPG)});
+ g.insertAdjacentHTML("beforeend",'<div class="pgnav">'+(CPG>0?'<button type="button" data-cpg="'+(CPG-1)+'">← '+CPN[CPG-1]+'</button>':'<span></span>')+(CPG<2?'<button type="button" class="dark" data-cpg="'+(CPG+1)+'">다음: '+CPN[CPG+1]+' →</button>':'<button type="button" class="dark" data-tab="s3">3단계 USP로 →</button>')+'</div>');
+ el.insertAdjacentHTML("beforeend",'<div class="tabbar" role="tablist" aria-label="경쟁사 단계">'+CPN.map((t,i)=>'<button type="button" role="tab" aria-selected="'+(i==CPG)+'" data-cpg="'+i+'"><span>'+(i+1)+'</span>'+t.slice(2)+'</button>').join("")+'</div>')}
+$("cview").addEventListener("click",e=>{const b=e.target.closest("[data-cpg]");if(!b)return;CPG=+b.dataset.cpg;store.set("cpg",CPG);drawComp();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
+function drawComp(){const el=$("cview"),a=find(ST.cur);
+ if(!a){el.innerHTML='<div class="panel"><h3>먼저 1단계에서 제품을 골라 주세요</h3><p class="empty">경쟁사 체크는 1단계 리뷰 분석에서 나온 <b>우리 핵심 와우 키워드</b>를 기준으로 해요. 지금 기준('+esc(ST.mk.market)+')에 맞는 분석이 없어요.</p><button type="button" data-tab="s1">1단계로 가기</button></div>';return}
+ const s=cst(a),mk=mkOf(a),W=groups(a.keywords).filter(g=>g.type=="wow").sort((x,y)=>y.n-x.n),cand=(CAND[mk]||[]).filter(c=>!isMine(a,c[0]));
+ s.brands=s.brands.filter(b=>!isMine(a,b));{const r=repoChk(a);if(r&&r.cells)Object.keys(r.cells).forEach(b=>{if(!isMine(a,b)&&s.brands.indexOf(b)<0&&(s.off||[]).indexOf(b)<0&&s.brands.length<5)s.brands.push(b)})}
+ const res=W.map(g=>({g,r:gapOf(a,g.core)}));
+ const gaps=res.filter(x=>x.r.y==0&&x.r.u==0),open=res.filter(x=>x.r.y==0&&x.r.u>0),full=res.filter(x=>x.r.y>0).sort((p,q)=>q.r.y-p.r.y);
+ const HA=hooksAll(a,s),hc={};HA.forEach(h=>{hc[h.hook]=(hc[h.hook]||0)+1});const hk=Object.keys(hc).sort((p,q)=>hc[q]-hc[p]),hmx=Math.max(1,...Object.values(hc));
+ let o='<div class="rh"><div><h2>'+esc(a.brand)+' <span>·</span> '+esc(a.product)+'</h2><div class="meta"><b>기준 '+esc(mk)+'</b> · 1단계 핵심 와우 '+W.length+'개를 경쟁사 '+s.brands.length+'곳과 비교</div></div></div>'+
+ '<div class="cgrid">'+
+ '<div class="panel"><h3>경쟁사 고르기 <span class="note">같은 시장·같은 제품군에서 3~5곳 (후보는 예시)</span></h3><div class="pick">'+
+  cand.map(c=>'<button type="button" data-cb="'+esc(c[0])+'" aria-pressed="'+(s.brands.indexOf(c[0])>=0)+'">'+esc(c[0])+'</button>').join("")+
+  s.brands.filter(b=>!cand.some(c=>c[0]==b)).map(b=>'<button type="button" data-cb="'+esc(b)+'" aria-pressed="true">'+esc(b)+'</button>').join("")+
+  '<input id="cbAdd" placeholder="+ 직접 추가 (Enter)" aria-label="경쟁사 직접 추가"></div></div>'+
+ '<div class="panel"><h3>① 우리 핵심 와우를 경쟁사도 말하나?</h3><p class="note" style="margin:0">칸을 누르면 모름 → 씀 → 안 씀으로 바뀌어요. 광고를 직접 보고 체크하거나, <b>Claude Code에 맡기기</b>로 한 줄 명령을 복사해 Claude Code에 붙여 넣으면, Claude가 찾아서 이 표를 채워 둬요.'+(PRE[ckey(a)]?' "자동" 표시는 archive.csv(2026-11-19) 광고 54건에서 단어 규칙으로 센 값이에요 (가정).':'')+'</p>'+
+ '<div style="margin:8px 0"><button type="button" class="dark" id="auC" title="구독 안에서 처리돼요 (API 요금 없음)">Claude Code에 맡기기 (명령 복사)</button> <span class=\"note\">한 줄만 복사돼요 → Claude Code에 붙여 넣으면 찾아서 저장·반영까지 해요</span></div><div class="mxw"><table class="mx"><thead><tr><th>우리 핵심 와우</th>'+s.brands.map(b=>'<th>'+esc(b)+'<span class="lk">'+adLinks(b,mk)+'</span></th>').join("")+'<th>결과</th></tr></thead><tbody>'+
+ res.map(({g,r})=>'<tr><td><b>'+esc(g.core)+'</b> <span class="note">근거 '+g.n+'</span></td>'+s.brands.map(b=>{const c=cellOf(a,b,g.core),q=cntOf(a,b,g.core);if(q)return'<td><span class="cnum" style="background:color-mix(in srgb,var(--blue) '+Math.round(q.y/q.t*80)+'%,var(--fill))" title="'+esc(b)+' 광고 '+q.t+'건 중 '+q.y+'건이 '+esc(g.core)+'를 말함">'+q.y+'<small>/'+q.t+'</small></span></td>';return'<td><button type="button" class="cell" data-cell="'+esc(b)+'|'+esc(g.core)+'" data-v="'+c.v+'" aria-label="'+esc(b)+' '+esc(g.core)+': '+(c.v=="y"?"씀":c.v=="n"?"안 씀":"모름")+'">'+(c.v=="y"?"씀":c.v=="n"?"안 씀":"?")+(c.auto?'<small>'+(c.auto===true?'자동':c.auto)+'</small>':'')+'</button></td>'}).join("")+
+  '<td>'+(()=>{let y=0,t=0;s.brands.forEach(b=>{const q=cntOf(a,b,g.core);if(q){y+=q.y;t+=q.t}});return t?'<div class="note">광고 '+t+'건 중 <b>'+y+'건</b> ('+Math.round(y/t*100)+'%)</div>':''})()+(r.y>0?'<span class="res full">겹침 '+r.y+'곳</span>':r.u>0?'<span class="res unk">확인 중 ('+r.u+'곳 모름)</span>':'<span class="res gap">빈자리</span>')+'</td></tr>').join("")+'</tbody></table></div>'+
+ (()=>{const L=[];s.brands.forEach(b=>W.forEach(g=>{const e=evOf(a,b,g.core);if(e)L.push('<li><b>'+esc(b)+'</b> · '+esc(g.core)+' — '+lnk(e)+'</li>')}));const U=[];s.brands.forEach(b=>W.forEach(g=>{if(cellOf(a,b,g.core).v=="u")U.push(b+"-"+g.core)}));return'<details class="pbox" id="ebox"><summary>근거 보기 ('+L.length+'개)'+(U.length?' · 확인 못 한 칸 '+U.length+'개 다시 맡기기':'')+'</summary>'+(L.length?'<ul class="evl">'+L.join("")+'</ul>':'<p class="empty">아직 근거가 없어요.</p>')+(U.length?'<p class="note" style="margin:10px 0 4px">아래 프롬프트는 <b>확인 못 한 칸만</b> 다시 보고, 칸마다 <b>광고 몇 건 중 몇 건</b>이 그 말을 하는지 숫자로 받아요.</p><textarea readonly aria-label="다시 확인 프롬프트">'+esc(compPrompt(a,W,s,U))+'</textarea><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="dark" id="auU">이 칸만 Claude Code에 다시 맡기기</button><button type="button" id="cpU">프롬프트 복사</button></div>':'')+'</details>'})()+
+ '<details class="pbox" id="cbox"><summary>Claude에게 확인 맡기기 (프롬프트 보기·복사)</summary><textarea readonly aria-label="경쟁사 확인 프롬프트">'+esc(compPrompt(a,W,s))+'</textarea>'+
+ '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" id="cpC">프롬프트 복사</button></div>'+
+ '<textarea class="ta" id="cj" style="margin-top:8px;min-height:90px" placeholder="Claude가 준 JSON을 붙여 넣으세요" aria-label="경쟁사 확인 결과 JSON"></textarea><div id="ce" class="err"></div><button type="button" class="dark" id="cjSave" style="margin-top:6px">표에 채우기</button></details></div>'+
+ '<div class="panel"><h3>② 경쟁사는 첫 3초를 어떻게 여나?</h3><p class="note" style="margin:0">잘 되는(오래 돌아가는) 경쟁사 광고를 모아요. AI 영상 첫 장면을 정할 때 써요.</p>'+
+ (()=>{const L=s.brands.map(b=>[b,htOf(a,b)]).filter(x=>x[1]);return L.length?'<div class="htx"><div class="note">Claude 확인 결과</div>'+L.map(x=>'<div><b>'+esc(x[0])+'</b> '+lnk(x[1])+'</div>').join("")+'</div>':''})()+
+ (()=>{const sb=s.brands.indexOf(s.sb)>=0?s.sb:s.brands[0]||"",kws=W.map(g=>g.core).concat(["패드","메이크업"]),sk=s.sk==null?(W[0]?W[0].core:""):s.sk;
+  return'<div class="srch"><div class="note">① 찾기 — 경쟁사와 키워드를 고르면 메타 광고 라이브러리·인스타에서 바로 열려요</div><div class="pick">'+s.brands.map(b=>'<button type="button" data-sb="'+esc(b)+'" aria-pressed="'+(b==sb)+'">'+esc(b)+'</button>').join("")+'</div>'+
+  '<div class="pick">'+kws.map(k=>'<button type="button" data-sk="'+esc(k)+'" aria-pressed="'+(k==sk)+'">'+esc(k)+'</button>').join("")+'<button type="button" data-sk="" aria-pressed="'+(!sk)+'">브랜드만</button></div>'+
+  (sb?'<div class="slinks">'+srchLinks(a,sb,sk).map(l=>'<a href="'+esc(l[1])+'" target="_blank" rel="noopener"><b>'+esc(l[0])+' ↗</b><span>'+esc(l[2])+'</span></a>').join("")+'</div>':'')+
+  '<div class="note" style="margin-top:8px">② 모으기 — 오래 돌아가는 광고를 열어 첫 3초 자막·문장을 그대로 적어 두면, 아래에서 많이 나온 말을 세어 줘요</div></div>'})()+
+ '<div class="form"><label class="fl"><input id="hUrl" type="url" placeholder=" "><span>광고·영상 주소 (https://)</span></label><label>경쟁사<select id="hBrand">'+s.brands.map(b=>'<option>'+esc(b)+'</option>').join("")+'</select></label><label>첫 3초 훅<select id="hHook">'+HOOKS.map(h=>'<option>'+esc(h)+'</option>').join("")+'</select></label><label class="fl"><input id="hTxt" placeholder=" "><span>첫 3초 자막·문장</span></label><label class="fl"><input id="hMemo" placeholder=" "><span>메모 (예: 30일 넘게 집행)</span></label><button type="button" class="dark" id="hAdd">모으기</button></div>'+
+ (()=>{const I=hookInsight(a,s,W);if(!I)return'';const t=hk[0];return'<div class="ins3"><h4>③ 인사이트 (모은 광고 '+I.n+'건 기준)</h4><ul>'+
+  '<li>가장 많이 쓰는 첫 3초: <b>'+esc(t)+'</b> '+hc[t]+'건 ('+Math.round(hc[t]/I.n*100)+'%)</li>'+
+  '<li>브랜드별: '+I.bTop.map(x=>'<b>'+esc(x[0])+'</b> '+esc(x[1])+' '+x[2]+'건').join(" · ")+'</li>'+
+  (I.top.length?'<li>첫 3초에 가장 많이 나온 말: '+I.top.map(x=>'<span class="wc" style="font-size:'+(12+Math.min(8,x[1]*2))+'px">'+esc(x[0])+' <small>'+x[1]+'</small></span>').join(" ")+'</li>':'<li class="note">첫 3초 자막·문장을 적으면 많이 나온 말을 세어 줘요</li>')+
+  '<li>우리 와우가 경쟁사 첫 3초에 나온 횟수: '+W.map(g=>esc(g.core)+' <b>'+(I.per[g.core]||0)+'</b>').join(" · ")+'</li>'+
+  (I.miss.length?'<li>경쟁사 첫 3초에 <b>한 번도 안 나온 우리 말</b>: '+I.miss.map(c=>'<span class="kc wow">'+esc(c)+'</span>').join("")+' → 우리 첫 3초 후보</li>':'')+
+  '</ul><p class="note" style="margin:6px 0 0">모은 광고가 적으면 한두 건에 결과가 크게 바뀌어요. 경쟁사마다 3~5건 모으는 걸 권해요.</p></div>'})()+
+ (hk.length?'<div style="margin-top:14px">'+hk.map(h=>'<div class="hbar"><span>'+esc(h)+'</span><i style="width:'+(hc[h]/hmx*100)+'%"></i><span class="note">'+hc[h]+'</span></div>').join("")+'</div>':'')+
+ (HA.length?'<div class="hk">'+HA.map((h,i)=>{const id=(String(h.url).match(/tiktok\.com\/.*\/video\/(\d+)/)||[])[1];return'<div class="hc"><b>'+esc(h.brand)+'</b> <span class="tag">'+esc(h.hook)+'</span>'+(h.txt?'<div>“'+esc(h.txt)+'”</div>':'')+(h.memo?'<div class="note">'+esc(h.memo)+'</div>':'')+
+  '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><a href="'+esc(h.url)+'" target="_blank" rel="noopener">원본 열기</a>'+(id?'<button type="button" data-play="'+id+'">여기서 보기</button>':'')+(h.repo?'<span class="note">Claude Code가 찾음</span>':'<button type="button" data-hdel="'+i+'" aria-label="지우기">지우기</button>')+'</div></div>'}).join("")+'</div>':'<p class="empty" style="margin-top:12px">아직 모은 광고가 없어요. 위 표의 "메타 광고"·"틱톡" 링크로 경쟁사 광고를 열고, 오래 돌아가는 광고 주소를 붙여 넣으세요.</p>')+'</div>'+
+ '<div class="handoff"><h3 style="margin:0 0 8px;font-size:17px;font-weight:600">3단계 USP로 넘길 것</h3>'+
+ '<div class="note" style="margin-bottom:6px">빈자리 (아무도 안 씀)</div>'+(gaps.map(x=>'<span class="kc wow">'+esc(x.g.core)+'</span>').join("")||'<span class="empty">아직 없음</span>')+
+ (open.length?'<div class="note" style="margin:10px 0 6px">빈자리일 수도 (확인 중)</div>'+open.map(x=>'<span class="kc wow" style="opacity:.6">'+esc(x.g.core)+'</span>').join(""):'')+
+ (full.length?'<div class="note" style="margin:10px 0 6px">이미 경쟁사가 하는 말 (USP로 약함)</div>'+full.map(x=>'<span class="tag">'+esc(x.g.core)+' · '+x.r.y+'곳</span>').join(""):'')+
+ (()=>{const I=hookInsight(a,s,W);return I&&I.miss.length?'<div class="note" style="margin:10px 0 6px">경쟁사 첫 3초에 안 나온 우리 말 (첫 장면 후보)</div>'+I.miss.map(c=>'<span class="kc wow">'+esc(c)+'</span>').join(""):''})()+(hk.length?'<div class="note" style="margin:10px 0 6px">경쟁사가 가장 많이 쓰는 첫 3초 훅</div><span class="tag">'+esc(hk[0])+' · '+hc[hk[0]]+'개</span>':'')+
+ '<p class="note" style="margin:12px 0 0">1단계 페인 키워드를 뒤집은 말(예: 페인 "향" → "성분을 먼저 공개")도 빈자리가 될 수 있어요. 3단계에서 같이 봐요.</p></div>'+
+ '</div>';
+ el.innerHTML=o;cPage(el);
+ $("cpC").onclick=()=>copy(compPrompt(a,W,s),"경쟁사 확인 프롬프트를 복사했어요","cbox");const cc="/competitor-check "+a.brand+" - "+a.product+" | "+mkOf(a)+" | "+s.brands.join(", ");$("auC").onclick=()=>ccCopy(cc);if($("auU"))$("auU").onclick=()=>{const U=[];s.brands.forEach(b=>W.forEach(g=>{if(cellOf(a,b,g.core).v=="u")U.push(b+"-"+g.core)}));ccCopy(cc+" | 다시: "+U.join(", "))};if($("cpU"))$("cpU").onclick=()=>{const U=[];s.brands.forEach(b=>W.forEach(g=>{if(cellOf(a,b,g.core).v=="u")U.push(b+"-"+g.core)}));copy(compPrompt(a,W,s,U),"다시 확인 프롬프트를 복사했어요","ebox")};
+ $("cjSave").onclick=()=>{try{const m=$("cj").value.match(/\{[\s\S]*\}/);if(!m)throw"JSON을 찾지 못했어요.";const j=JSON.parse(m[0]),c=j.cells||j;let n=0,u=0,mine=0;s.ev=s.ev||{};s.htxt=s.htxt||{};
+  Object.keys(c).forEach(b=>{if(c[b]==null||typeof c[b]!="object")return;if(isMine(a,b)){mine++;return}if(s.brands.indexOf(b)<0)s.brands.push(b);s.cells[b]=s.cells[b]||{};Object.keys(c[b]).forEach(k=>{const v=tf(c[b][k]);if(v){s.cells[b][k]=v;n++}else u++})});
+  Object.keys(j.evidence||{}).forEach(b=>{if(isMine(a,b)||typeof j.evidence[b]!="object")return;s.ev[b]=Object.assign(s.ev[b]||{},j.evidence[b])});
+  s.cnt=s.cnt||{};Object.keys(j.counts||{}).forEach(b=>{if(!isMine(a,b)&&j.counts[b]&&typeof j.counts[b]=="object")s.cnt[b]=j.counts[b]});
+  Object.keys(j.hooks||{}).forEach(b=>{if(!isMine(a,b)&&j.hooks[b])s.htxt[b]=String(j.hooks[b])});
+  if(!n&&u&&!Object.keys(j.counts||{}).length){csave();drawComp();toast("확인된 칸이 없어요 (모두 '확인 못 함' "+u+"칸). 근거·훅만 저장했어요");return}
+  if(!n&&!Object.keys(s.cnt||{}).length)throw"채울 칸이 없어요. cells 안에 {경쟁사:{키워드:true/false}} 형태인지 확인해 주세요.";csave();drawComp();toast((n?n+"칸을 채웠어요":"")+(Object.keys(j.counts||{}).length?(n?" · ":"")+"숫자 "+Object.keys(j.counts).length+"곳 넣었어요":"")+(u?" · 확인 못 함 "+u+"칸은 ?로 둬요":"")+(mine?" · 우리 브랜드("+a.brand+")는 경쟁사에서 뺐어요":""))}catch(e){$("ce").textContent=typeof e=="string"?e:"JSON 형식이 맞지 않아요 ("+e.message+")"}};
+ $("cbAdd").onkeydown=function(e){if(e.key!="Enter"||e.isComposing)return;const v=this.value.trim();if(!v)return;if(s.brands.indexOf(v)<0){if(s.brands.length>=5){toast("경쟁사는 5곳까지만 골라요");return}s.brands.push(v)}csave();drawComp()};
+ $("hAdd").onclick=()=>{const u=$("hUrl").value.trim();if(!/^https:\/\/\S+$/.test(u)){toast("주소는 https:// 로 시작해야 해요");return}s.hooks.unshift({url:u,brand:$("hBrand").value,hook:$("hHook").value,txt:$("hTxt").value.trim(),memo:$("hMemo").value.trim(),date:new Date().toISOString().slice(0,10)});csave();drawComp();toast("광고를 모았어요")};
+}
+function compPrompt(a,W,s,only){return`# 할 일
+${mkOf(a)} 시장에서 아래 경쟁사들의 최근 광고(메타 광고 라이브러리, 틱톡, 자사몰 상세페이지)를 보고,
+우리 제품(${a.brand} ${a.product})의 핵심 장점 키워드를 경쟁사도 광고에서 말하고 있는지 **숫자로** 세어 줘.
+
+- 경쟁사: ${s.brands.join(", ")}
+- 우리 핵심 키워드: ${W.map(g=>g.core+"("+g.items.map(k=>k.k).join("/")+")").join(", ")}${only&&only.length?`
+- 이번에는 아래 칸만 다시 확인해 (지난번에 확인 못 한 칸): ${only.join(", ")}`:""}
+
+# 세는 법
+1. 경쟁사마다 지금 집행 중이거나 최근 광고·상세페이지를 최대 10건 열어 봐. 실제로 연 개수를 counts 의 "_ads" 에 적어.
+2. 그중 첫 화면(광고 첫 3초·상세페이지 첫 화면)에서 같은 뜻을 내세운 건수를 키워드마다 적어 (0도 적기).
+3. 광고를 하나도 못 열었으면 그 경쟁사는 counts 에 넣지 말고 cells 를 null 로 둬.
+4. 근거 링크가 없는 숫자는 쓰지 마. 지어내지 마. evidence 에는 셀 때 본 광고 링크를 적어.
+5. 경쟁사가 많이 쓰는 첫 3초 훅(${HOOKS.join(", ")})도 hooks 에 "훅 이름 n건" 형식으로 적어.
+
+# 출력: JSON 하나만
+- Claude Code(이 저장소)에서 하면: work/MVP_kr/02_분석결과/ 에 .json 파일로 저장하고 python3 work/MVP_kr/03_MVP/build/embed_results.py 를 돌려 MVP_개선.html 에 넣은 뒤 커밋해. 채팅에는 JSON을 붙이지 마.
+{"brand":"${a.brand}","product":"${a.product}","market":"${mkOf(a)}","counts":{"경쟁사 이름":{"_ads":10,"키워드":3}},"cells":{"경쟁사 이름":{"키워드":true}},"evidence":{"경쟁사 이름":{"키워드":"근거 링크 또는 한 줄"}},"hooks":{"경쟁사 이름":"감각 4건, 인물 3건"}}`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!$("cview").contains(t))return;const a=find(ST.cur);if(!a)return;const s=cst(a);let x;if(t.dataset.sb!=null){s.sb=t.dataset.sb;csave();drawComp();return}if(t.dataset.sk!=null){s.sk=t.dataset.sk;csave();drawComp();return}
+ if((x=t.dataset.cb)){s.off=s.off||[];const i=s.brands.indexOf(x);if(i>=0){s.brands.splice(i,1);if(s.off.indexOf(x)<0)s.off.push(x)}else{if(s.brands.length>=5){toast("경쟁사는 5곳까지예요. 먼저 하나를 꺼 주세요");return}s.brands.push(x);s.off=s.off.filter(b=>b!=x)}csave();drawComp()}
+ else if((x=t.dataset.cell)){const [b,k]=x.split("|"),cur=cellOf(a,b,k).v,nx=cur=="u"?"y":cur=="y"?"n":"u";s.cells[b]=s.cells[b]||{};s.cells[b][k]=nx;csave();drawComp()}
+ else if((x=t.dataset.play)){t.parentNode.insertAdjacentHTML("afterend",'<iframe src="https://www.tiktok.com/embed/v2/'+x+'" title="틱톡 영상" loading="lazy" allowfullscreen></iframe>');t.remove()}
+ else if((x=t.dataset.hdel)!=null){const keep=s.hooks.slice();s.hooks.splice(+x,1);csave();drawComp();toast("지웠어요","되돌리기",()=>{s.hooks=keep;csave();drawComp()})}});
+document.addEventListener("keydown",e=>{if(e.target.id!="cbAdd"||e.key!="Enter"||e.isComposing)return;e.preventDefault();const v=e.target.value.trim(),a=find(ST.cur);if(!v||!a)return;const s=cst(a);
+ if(isMine(a,v)){toast("우리 브랜드는 경쟁사로 넣을 수 없어요");return}if(s.brands.indexOf(v)>=0){toast("이미 골랐어요");return}if(s.brands.length>=5){toast("경쟁사는 5곳까지예요. 먼저 하나를 꺼 주세요");return}
+ s.brands.push(v);s.off=(s.off||[]).filter(b=>b!=v);csave();drawComp();setTimeout(()=>$("cbAdd")&&$("cbAdd").focus(),0)});
+/* ===== 3 USP (mvp.html 퍼소나별 USP, 데이터는 embed_usp.py) ===== */
+
+/* 1·2단계에서 고른 브랜드가 있으면 그 분석으로 USP 후보를 만든다 */
+const GRD={"데이터":4,"해석":3,"가설":2};
+function uModel(){const a=find(ST.cur);if(!a)return{key:"",title:"분석 없음",PER:[],PROD:[],USP:[],WHY:{},NC:0};
+ const P=(a.personas||[]).map(p=>({id:p.id,name:p.name})),G=groups(a.keywords||[]),s=cst(a),NB=s.brands.length,U=[];
+ G.forEach(g=>{const t=g.items[0],gp=gapOf(a,g.core),wow=g.type=="wow",need=Math.min(5,2+g.n),pr=wow?(GRD[t.grade]||2):2;
+  U.push({id:g.id,name:wow?g.core+" — "+t.k:g.core+" 걱정 풀기",msg:t.hook||t.k,ko:(wow?"후기: ":"걱정: ")+(t.quote||t.k),per:g.per.length?g.per:[P[0]&&P[0].id],prod:0,
+   need:[need,"리뷰 "+g.n+"건 · "+g.stages.join("·")+(wow?"":" (페인을 뒤집은 후보)")+" (점수 규칙은 가정)"],proof:[pr,[wow?"근거 등급: "+(t.grade||"없음"):"뒤집은 말이라 증명 자료가 따로 필요해요 (가정 2점)"]],
+   gap:!wow?3:gp.u==NB?3:Math.max(1,5-gp.y),hn:wow?gp.y:0,hb:s.brands.filter(b=>wow&&cellOf(a,b,g.core).v=="y"),nb:NB,unk:wow?gp.u:0,core:g.core,
+   risk:wow?(gp.y?"경쟁사 "+gp.y+"곳이 이미 이 말을 해요. 표현을 다르게 해야 묻히지 않아요.":"아직 경쟁사가 안 쓰는 말이에요 (2단계 확인 "+(NB-gp.u)+"/"+NB+"곳 기준)."):"페인 단어를 그대로 쓰면 오히려 걱정을 키워요. 해결된 모습으로 보여 주세요.",angle:{}})});
+ return{key:a.brand+"|"+a.product,title:a.brand+" "+a.product,PER:P.length?P:[{id:"P1",name:"고객"}],PROD:[[a.product,"*","","광고에서 의학적 효과처럼 말하지 않기"]],USP:U,WHY:{},NC:NB,a,s}}
+const UH=store.get("uhook")||{};const uhk=u=>M.key+"§"+u.id+"§"+UD.per+"§"+UD.prod;
+function hkP(k){const p=k.split("§");return{id:p[1],pe:p[2],prod:+(p[3]||0)}}
+function hookCard(cu){const a=M.a,k=uhk(cu),v=UH[k]||{},I=a?hookInsight(a,M.s,groups(a.keywords||[]).filter(g=>g.type=="wow")):null,top=I&&I.bTop.length?(()=>{const c={};I.bTop.forEach(x=>c[x[1]]=(c[x[1]]||0)+x[2]);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]})():"";
+ const txt=v.txt!=null?v.txt:cu.ko||cu.msg,ty=v.type||"",words=String(cu.core||cu.name).split(/[\s—·]+/).filter(w=>w.length>=2);
+ const ck=[[words.some(w=>txt.indexOf(w)>=0),"USP 말이 첫 3초 안에 있어요"],[!!top&&!!ty&&ty!=top,top?"경쟁사 최다 훅("+top+")과 달라요":"경쟁사 훅 비교 (2단계에서 광고를 모으면 켜져요)"],[!!I&&!!cu.core&&I.miss.indexOf(cu.core)>=0,I&&cu.core?"경쟁사 첫 3초에 없던 말이에요":"경쟁사 첫 3초 비교 (2단계에서 광고를 모으면 켜져요)"],[txt.length>0&&txt.length<=30,"30자 안쪽이에요 ("+txt.length+"자)"]];
+ return'<div class="hk3"><div class="row3"><b>첫 3초 훅</b><span class="note">'+(v.ok?"확정됨":"초안")+'</span></div>'+
+ '<label class="fl"><textarea id="uhT" rows="2" placeholder=" ">'+esc(txt)+'</textarea><span>첫 3초 훅 문장</span></label>'+
+ '<div class="pick">'+HOOKS.map(x=>'<button type="button" data-uht="'+esc(x)+'" aria-pressed="'+(x==ty)+'">'+esc(x)+'</button>').join("")+'</div>'+
+ '<ul class="ck">'+ck.map(c=>'<li class="'+(c[0]?"y":"n")+'">'+esc(c[1])+'</li>').join("")+'</ul>'+
+ '<button type="button" class="sw" id="uhOk" role="switch" aria-checked="'+!!v.ok+'"><i></i>이 훅으로 확정</button>'+(v.ok?' <button type="button" data-tab="s4">4단계 AI 영상으로 →</button>':'')+'</div>'}
+function hookBoard(){const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].txt);if(!L.length)return'<p class="empty">USP를 고르고 첫 3초 훅을 적으면 여기에 모여요.</p>';
+ return'<table class="um"><thead><tr><th>퍼소나</th><th>USP</th><th>첫 3초 훅</th><th>유형</th><th></th></tr></thead><tbody>'+L.map(k=>{const {id,pe,prod}=hkP(k),u=uOf(id),v=UH[k];return u?'<tr><td>'+esc(pe)+(M.PROD.length>1&&M.PROD[prod]?'<br><small class="note">'+esc(M.PROD[prod][0])+'</small>':'')+'</td><td>'+esc(u.name)+'</td><td><b>'+esc(v.txt)+'</b></td><td>'+esc(v.type||"-")+'</td><td>'+(v.ok?"✓ 확정":'<span class="note">초안</span>')+'</td></tr>':''}).join("")+'</tbody></table>'}
+
+const UD=Object.assign({per:"P3",prod:0,w:[1,1,1,2],sel:{},adj:{}},store.get("usp")||{});const usv=()=>store.set("usp",UD);
+let M=null;
+const WTIP=["리뷰에서 얼마나 자주, 얼마나 아프게 나온 말인지. 고객이 떠나기 직전 고민일수록 높아요.","경쟁사 광고가 이 말을 안 할수록 높아요. 2단계 표에서 자동으로 세요.","우리가 이 말을 믿게 할 근거(시험 수치·후기·배지)가 있는지. 근거 없는 약속은 낮아요.","지금 고른 퍼소나·제품에 딱 맞는 USP인지. 주 대상이면 높아요."];
+const tip=(i,t)=>'<span class="tip" tabindex="0">'+t+'<span class="tipb" role="tooltip"><b>'+t+'</b>'+WTIP[i]+'</span></span>';
+const uOf=id=>M.USP.find(u=>u.id==id),WN=["고객이 원함","경쟁 빈자리","우리 증명","맞춤"];
+function ufit(u){const p=u.per[0]==UD.per?5:u.per.includes(UD.per)?4:1,q=u.prod==UD.prod?5:2;return{p,q,v:Math.round((p+q)/2)}}
+function usc(u){const a=UD.adj[u.id]||{};return[a.need||u.need[0],u.gap,a.proof||u.proof[0],ufit(u).v]}
+function utot(u){const s=usc(u),w=UD.w,ws=w.reduce((a,b)=>a+b,0)||1;return s.reduce((a,v,i)=>a+v*w[i],0)/ws}
+const urank=()=>M.USP.slice().sort((a,b)=>utot(b)-utot(a)),ucur=()=>uOf(UD.sel[M.key+"|"+UD.per+"|"+UD.prod])||urank()[0];
+function drawUsp(){M=uModel();$("uSrc").textContent=M.title;if(!M.USP.length){$("uHB").innerHTML="";$("uL").innerHTML="";$("uD").innerHTML='<p class="empty">1단계에서 우리 제품 리뷰 분석을 먼저 골라 주세요.</p><button type="button" data-tab="s1">1단계로</button>';$("uM").innerHTML="";$("uPer").innerHTML="";$("uProd").innerHTML="";return}if(!M.PER.some(p=>p.id==UD.per))UD.per=M.PER[0].id;if(!M.PROD[UD.prod])UD.prod=0;$("uSrc").textContent=M.title;$("uHB").innerHTML=hookBoard();const P=M.PER.find(p=>p.id==UD.per),pr=M.PROD[UD.prod];
+ $("uPer").innerHTML=M.PER.map(p=>'<button type="button" data-up="'+p.id+'" aria-pressed="'+(p.id==UD.per)+'">'+p.id+' '+esc(p.name)+'</button>').join("");
+ $("uProd").innerHTML=M.PROD.map((p,i)=>'<button type="button" data-upr="'+i+'" aria-pressed="'+(i==UD.prod)+'">'+esc(p[0])+'</button>').join("");
+ $("uW").innerHTML=WN.map((t,i)=>'<label>'+tip(i,t)+' <b>×'+UD.w[i]+'</b><input type="range" min="0" max="3" data-uw="'+i+'" value="'+UD.w[i]+'" aria-label="'+t+' 비중"></label>').join("");
+ const L=urank(),cu=ucur(),C=["c1","c2","c3","c4"],first={};[...$("uL").children].forEach(el=>first[el.dataset.u]=el.getBoundingClientRect().top);
+ $("uL").innerHTML=L.map((u,i)=>'<button type="button" class="ui" data-u="'+u.id+'" aria-pressed="'+(u.id==cu.id)+'"><span class="rk">'+(i+1)+'</span><span><span class="nm">'+esc(u.name)+'</span><span class="mb">'+usc(u).map((v,k)=>'<i><b class="'+C[k]+'" style="width:'+v*20+'%"></b></i>').join("")+'</span></span><span class="tot">'+utot(u).toFixed(1)+'</span></button>').join("");
+ if(!matchMedia("(prefers-reduced-motion: reduce)").matches)[...$("uL").children].forEach(el=>{const d=first[el.dataset.u]==null?0:first[el.dataset.u]-el.getBoundingClientRect().top;if(!d)return;el.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:400,easing:"cubic-bezier(.2,.8,.2,1)"})});
+ const s=usc(cu),f=ufit(cu),W=M.WHY[cu.id]||{},warn=[];if(pr[1]!="*"&&pr[1]!=UD.per&&pr[2]!=UD.per)warn.push("이 제품의 주 퍼소나가 아니에요 ("+pr[1]+(pr[2]?"·"+pr[2]:"")+")");if(!cu.per.includes(UD.per))warn.push("원래 "+cu.per.join("·")+"용 USP예요");if(cu.prod!=UD.prod)warn.push("근거는 "+M.PROD[cu.prod][0]+" 자료예요");
+ $("uD").innerHTML='<div class="note">'+(L.indexOf(cu)+1)+'위 · '+utot(cu).toFixed(1)+' / 5 · '+P.id+' '+esc(P.name)+' × '+esc(pr[0])+'</div>'+
+  '<div class="uq">“'+esc(cu.msg)+'”</div><div class="note">'+esc(cu.ko)+'</div>'+
+  hookCard(cu)+((cu.angle||{})[UD.per]?'<div class="hook"><small>'+P.id+' '+esc(P.name)+'에게</small>'+esc(cu.angle[UD.per])+'</div>':'')+
+  (warn.length?'<div class="warn">'+warn.map(esc).join(" · ")+'</div>':'')+
+  '<div class="s4"><div><b><i class="c1"></i>고객이 원함<span>'+s[0]+'</span></b><input type="range" min="1" max="5" value="'+s[0]+'" data-ua="need" aria-label="고객 필요 점수"><p>'+esc(W.n||cu.need[1])+'</p></div>'+
+  '<div><b><i class="c2"></i>경쟁 빈자리<span>'+s[1]+'</span></b><p>경쟁 광고 '+M.NC+'건 중 '+cu.hn+'건이 비슷한 말'+(cu.unk?' · 확인 전 '+cu.unk+'곳':'')+(cu.hb.length?' ('+[...new Set(cu.hb)].map(esc).join("·")+')':'')+'</p></div>'+
+  '<div><b><i class="c3"></i>우리 증명<span>'+s[2]+'</span></b><input type="range" min="1" max="5" value="'+s[2]+'" data-ua="proof" aria-label="증명 점수"><p>'+esc(W.p||cu.proof[1][0])+'</p></div>'+
+  '<div><b><i class="c4"></i>맞춤<span>'+s[3]+'</span></b><p>퍼소나 '+(f.p==5?"주 대상":f.p==4?"보조 대상":"대상 아님")+' · '+(f.q==5?"같은 제품":"다른 제품 근거")+'</p></div></div>'+
+  '<details style="margin-top:12px"><summary class="note">조심할 점</summary><p style="font-size:13px;margin:6px 0 0">'+esc(cu.risk)+'<br><span class="note">이 제품에서 피할 조합: '+esc(pr[3])+'</span></p></details>';
+ const keep=[UD.per,UD.prod];let o='<table class="um"><thead><tr><th></th>'+M.PER.map(p=>'<th>'+p.id+' '+esc(p.name)+'</th>').join("")+'</tr></thead><tbody>';
+ M.PROD.forEach((q,i)=>{o+='<tr><th>'+esc(q[0])+'</th>'+M.PER.map(p=>{UD.per=p.id;UD.prod=i;const u=ucur(),t=utot(u),m=q[1]=="*"||q[1]==p.id||q[2]==p.id;UD.per=keep[0];UD.prod=keep[1];
+  return'<td class="'+(keep[0]==p.id&&keep[1]==i?"cur ":"")+(m?"":"dim")+'" data-uc="'+p.id+'|'+i+'">'+esc(u.name)+'<small>'+t.toFixed(1)+'</small></td>'}).join("")+'</tr>'});
+ $("uM").innerHTML=o+'</tbody></table>'}
+document.querySelectorAll("[data-ti]").forEach(el=>el.outerHTML=tip(+el.dataset.ti,el.textContent));
+$("s3").addEventListener("click",e=>{const ht=e.target.closest("[data-uht],#uhOk");if(ht){const cu=ucur(),k=uhk(cu),v=UH[k]=UH[k]||{};v.txt=$("uhT").value;if(ht.id=="uhOk")v.ok=!v.ok;else v.type=v.type==ht.dataset.uht?"":ht.dataset.uht;store.set("uhook",UH);drawUsp();return}const t=e.target.closest("[data-up],[data-upr],[data-u],[data-uc]");if(!t)return;const d=t.dataset;
+ if(d.up)UD.per=d.up;else if(d.upr!=null)UD.prod=+d.upr;else if(d.u)UD.sel[M.key+"|"+UD.per+"|"+UD.prod]=d.u;else{const a=d.uc.split("|");UD.per=a[0];UD.prod=+a[1]}usv();drawUsp()});
+$("s3").addEventListener("change",e=>{if(e.target.id=="uhT"){const k=uhk(ucur());UH[k]=Object.assign(UH[k]||{},{txt:e.target.value});store.set("uhook",UH)}});
+$("s3").addEventListener("input",e=>{if(e.target.id=="uhT")return;const d=e.target.dataset;if(d.uw!=null){UD.w[+d.uw]=+e.target.value}else if(d.ua){const u=ucur();UD.adj[u.id]=Object.assign(UD.adj[u.id]||{},{[d.ua]:+e.target.value})}else return;usv();drawUsp()});
+/* ===== 4 AI 영상: 확정한 훅 → 스토리 3컷 × (첫 프레임 이미지 + 영상) 프롬프트 =====
+   CUT 05에서 뽑은 규칙 (01_기획/CUT05_프롬프트_구조.md):
+   넣을 것 — 첫 줄 요약(길이·9:16·실사·컷 수) / @컷-start 첫 프레임 고정 + 무엇을 유지할지 / 인물·피부 묘사를 매 컷 똑같이 반복 / 소품 상태를 미리 정함(손에 든 것, 놓인 곳) / 초 단위 이름 붙인 비트(행동+감정+카메라) / 행동 동기 한 줄 / 앞 컷 동작 이어받기 / 대사는 한국어 한 줄만, 따옴표로
+   하지 말 것 — 정한 수 외의 컷·디졸브·모핑 / 거울 반사 2개·카메라 비침 / 보정·광택 피부, 얼굴 바뀜 / 손가락 이상 / 글자·자막·로고 / 슬로모션·정지·깜빡임 / 음악 */
+const VW="WOMAN: the same young Korean woman in every frame and every cut (가정: mid-20s). Long straight dark brown hair worn down, soft wispy bangs, faint natural freckles and real skin texture. Simple ivory knit top.";
+const VS="SKIN: clearly her own skin; freckles and real texture stay visible. Moist and smooth where light touches it. Not airbrushed, not glassy, not plastic, no beauty filter, and her features never change.";
+const VR=["Exactly one continuous take in this cut: no cuts, dissolves, fades or morphs.","She is exactly the same person with the same face as in the other cuts.","One woman only. In the mirror there is only one reflection, which follows her movements exactly; the camera is never visible in the mirror.","Natural hands with exactly five fingers each.","No captions, subtitles, letters, numbers, logos or watermarks anywhere (자막은 편집에서).","Natural real-time speed, no slow motion, no frozen frames, no flicker. Vertical 9:16 throughout.","No medical look: no pore macro, cross-sections, redness or before/after split screens."];
+const HKA={"문제 공감":["sitting at the vanity, leaning toward the mirror and checking her cheek with a slightly worried look","She leans in, touches her cheek with her right fingertips and her brows draw together, as if the hook line is exactly her problem.","worried"],
+ "결과 먼저":["sitting at the vanity, her face turned slightly to the side, morning light catching a soft dewy glow on her cheek","She turns her face slowly to one side and back; the light catches the glow on her cheek. A small satisfied half-smile.","pleased"],
+ "질문":["sitting at the vanity, meeting her own eyes in the mirror with a curious, doubtful look","She tilts her head and meets her own eyes, as if asking herself the hook question.","doubtful"],
+ "감각 (텍스처·ASMR)":["extreme close-up of her right fingertips lifting one moist round pad out of the open jar","The pad bends softly as she lifts it; clear essence glistens on its surface.","calm"],
+ "인물 (후기·크리에이터)":["sitting at the vanity, turned toward the camera like talking to a friend, relaxed smile","She looks straight into the camera and speaks like telling a friend.","warm"],
+ "실험·증명":["sitting at the vanity, close to the mirror, touching her left cheek and then her right cheek to compare","She compares both cheeks in the mirror with her fingertips, focused.","focused"],
+ "반전":["sitting at the vanity with arms crossed and a doubtful look at the jar of pads","She looks doubtful at the jar, then her expression flips into a surprised smile.","doubt -> surprise"]};
+function vCuts(v,u,P,PO,PN){const T=v.type||"",H=HKA[T]||["sitting at the vanity looking at her reflection","She looks at her reflection; her face shows the feeling of the hook line.","natural"],pain=String(u.id).indexOf("pain|")==0,pt=u.ko.replace(/^(걱정|후기): /,"").replace(/\s*\([^)]*\)/g,""),say=T=="인물 (후기·크리에이터)"||T=="질문";
+ return[{n:"CUT 1 · 훅",d:"0~4초",sec:4,frame:"Seen over her right shoulder, she is "+H[0]+". Her reflection in the white vanity mirror is sharp. The closed jar of pads sits on the vanity at frame-right. Top third of the frame stays clean for a caption added in editing.",
+   props:"The jar of pads stays closed on the vanity; her hands are empty.",beats:["0-2s, HOOK: Start exactly on @start. "+H[1]+(say?' She says softly in Korean: "'+v.txt+'"':""),"2-4s, TURN: Her gaze moves to the jar of pads on the vanity. Slow push-in."],emo:H[2]+" -> curious",audio:"quiet morning room ambience"+(say?", her soft voice saying the Korean line once":""),why:"She sees her own daily problem in the hook."},
+  {n:"CUT 2 · USP",d:"4~10초",sec:6,frame:"Close three-quarter view at the vanity: she holds one moist round white pad in her right hand near her cheek, the jar open beside her. Warm morning light from frame-left.",
+   props:"One pad in her right hand; the jar stays open on the vanity; nothing else in her hands.",beats:["0-2s, PICK: Start exactly on @start, continuing her look toward the jar from the previous cut. She holds the pad up; it bends softly and glistens.","2-4.5s, WIPE: She wipes her cheek outward in one smooth stroke, then presses lightly with her fingertips. Camera eases closer to her cheek.","4.5-6s, USP: "+(pain?"The worry is calmly solved without exaggeration: "+pt:"Show the point of this USP: "+pt)+". Her reflection stays sharp."],emo:"focused -> satisfied",audio:"the soft lid opening, a wet pad wipe, light fingertip pats",why:u.name},
+  {n:"CUT 3 · 마무리",d:"10~15초",sec:5,frame:"Seen over her right shoulder at the vanity: she smiles calmly at her reflection, her hand resting lightly on her cheek, the jar of pads clearly visible beside her. Bright warm morning light.",
+   props:"Her hands are empty; the jar sits on the vanity at frame-right.",beats:["0-2s, CHECK: Start exactly on @start. She lightly taps her cheek once with her fingertips, the same gesture as in CUT 1.","2-3.5s, NOD: She meets her own eyes and gives a small confident nod.","3.5-5s, PRODUCT: The camera eases back so the jar of "+PN+" stays clearly in frame beside her, and holds."],emo:"satisfied -> confident",audio:"morning ambience, soft birdsong, a gentle fingertip tap",why:"She is ready for her day as her best self, not to show off to anyone."}]}
+function vImg(c,i,PN,PO){return"[CUT "+(i+1)+" 첫 프레임 이미지]\nA vertical 9:16 photorealistic still: the exact first frame of cut "+(i+1)+" of a 3-cut beauty ad.\nFRAMING: "+c.frame+"\n"+VW+(PO.one?"\nPERSONA (참고): "+PO.one:"")+"\n"+VS+"\nPRODUCT: "+PN+" — a jar of round soft white toner pads. Plain packaging, no readable text or logo.\nROOM: white vanity with a mirror, soft beige wall, window at frame-left. Same room in all three cuts.\nSTRICT: one woman only, natural five-finger hands, one mirror reflection, no captions, letters, logos or watermarks."}
+function vVid(c,i,PN,PO,u){return"[CUT "+(i+1)+" 영상 — CUT "+(i+1)+" 이미지를 시작 프레임으로]\nA "+c.sec+"-second vertical 9:16 photorealistic shot in ONE continuous take, cut "+(i+1)+" of 3.\n\nREFERENCES:\n@start = the attached image, the exact first frame. Keep its framing, room, mirror, outfit, product and lighting.\n\nSTORY: "+(PO.tension||"She has a small daily skin worry and finds a simple fix.")+"\nTHIS CUT: "+c.why+"\n\n"+VW+"\n\n"+VS+"\n\nPRODUCT: "+PN+". "+c.props+"\n\nACTION, EMOTION AND CAMERA:\n"+c.beats.join("\n")+"\n\nEMOTION: "+c.emo+". Natural, subtle acting, never exaggerated.\n\nRULES:\n- "+VR.join("\n- ")+"\n\nAUDIO: "+c.audio+". No music"+(/voice/.test(c.audio)?", no other speech.":", no speech.")}
+function drawVideo(){M=uModel();$("vSrc").textContent=M.title;const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].ok&&UH[k].txt);
+ if(!L.length){$("vL").innerHTML='<div class="panel"><p class="empty">아직 확정한 훅이 없어요. 3단계에서 훅을 쓰고 "이 훅으로 확정"을 눌러 주세요.</p><button type="button" data-tab="s3">3단계로</button></div>';return}
+ $("vL").innerHTML=L.map((k,i)=>{const {id,pe,prod}=hkP(k),u=uOf(id),v=UH[k],P=M.PER.find(x=>x.id==pe)||{id:pe,name:""};if(!u)return"";
+  const PN=((M.a?M.a.brand+" ":"")+(M.PROD[prod]||M.PROD[0])[0]).trim(),PO=(M.a&&(M.a.personas||[]).find(x=>x.id==pe))||{},C=vCuts(v,u,P,PO,PN);
+  return'<div class="panel"><div class="note">'+esc(P.id+" "+P.name)+' · '+esc(u.name)+(v.type?' · '+esc(v.type):'')+'</div><div class="uq">“'+esc(v.txt)+'”</div>'+
+  '<div class="sc3">'+C.map((c,j)=>'<div><small>'+esc(c.n)+' · '+c.d+'</small>'+esc([(v.type?v.type+" 훅":"훅")+"으로 고민을 보여 주기",u.name+" 보여 주기 (패드 사용)","결과 확인 + 제품 보여 주기"][j])+
+   '<textarea class="ta" readonly hidden id="vi'+i+'_'+j+'">'+esc(vImg(c,j,PN,PO))+'</textarea><textarea class="ta" readonly hidden id="vv'+i+'_'+j+'">'+esc(vVid(c,j,PN,PO,u))+'</textarea>'+
+   '<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px"><button type="button" class="dark" data-vcp="vi'+i+'_'+j+'">① 첫 이미지 복사</button><button type="button" data-vcp="vv'+i+'_'+j+'">② 영상 복사</button></div></div>').join("")+'</div>'+
+  '<p class="note" style="margin:10px 0 0">컷마다 ①로 첫 이미지를 만들고 → 그 이미지를 시작 프레임으로 ②를 넣어요. 세 컷을 이어 붙이면 15초예요. 인물·피부·방 묘사는 세 컷 모두 같은 문장이라 얼굴이 덜 바뀌어요.</p></div>'}).join("")}
+/* ===== 5 성과: 확정한 훅마다 광고 숫자를 적으면 훅률·CTR·CPA·ROAS 계산 → 이긴 훅과 다음 할 일 ===== */
+const PF=store.get("perf")||{},PFK=[["imp","노출"],["v3","3초 조회"],["clk","클릭"],["cost","비용(원)"],["conv","구매"],["rev","매출(원)"]];
+/* 기준선(가정): 메타 숏폼에서 흔히 쓰는 어림값. 우리 계정 평균이 생기면 그걸로 바꾸기 */
+const PB={hook:25,ctr:1};
+function pMet(d){const n=k=>+d[k]||0,r=(a,b)=>b?a/b:null;return{hook:r(n("v3"),n("imp")),ctr:r(n("clk"),n("imp")),cpc:r(n("cost"),n("clk")),cpa:r(n("cost"),n("conv")),roas:r(n("rev"),n("cost")),cvr:r(n("conv"),n("clk"))}}
+const pc=v=>v==null?"–":(v*100).toFixed(1)+"%",won=v=>v==null?"–":Math.round(v).toLocaleString()+"원",x=v=>v==null?"–":(v*100).toFixed(0)+"%";
+function pNext(m){if(m.hook==null)return"숫자를 넣으면 알려 줘요";if(m.hook*100<PB.hook)return"첫 3초가 약해요 → 3단계에서 훅 유형을 바꿔 보기";if(m.ctr!=null&&m.ctr*100<PB.ctr)return"보긴 하는데 안 눌러요 → 2컷(USP) 장면을 더 분명하게";if(m.cvr!=null&&m.cvr<.02)return"눌러도 안 사요 → 상세페이지·가격 확인";return"잘 되고 있어요 → 예산 늘리기 후보"}
+/* 메타 광고 관리자 연결 (토큰 없이): 훅마다 짧은 코드 → 광고 이름에 넣기 → 광고 관리자 보고서 CSV 올리기 → 코드로 맞춰 자동 채움 */
+function hcode(k){let x=0;for(const c of k)x=(x*31+c.charCodeAt(0))>>>0;return"H"+x.toString(36).slice(-4).toUpperCase()}
+const MCOL={imp:[/^노출$/,/^impressions$/i],v3:[/3초.*재생/,/3-second video plays/i,/video plays at 3/i],clk:[/^링크 클릭$/,/^link clicks$/i,/^클릭\(전체\)$/,/^clicks \(all\)$/i],cost:[/지출 금액/,/amount spent/i],conv:[/^구매$/,/^purchases$/i,/^결과$/,/^results$/i],rev:[/구매 전환값/,/purchases conversion value/i,/purchase conversion value/i]};
+function metaCsv(text){const P=(t=>{const o=[];let r=[],f="",q=false;t=t.replace(/^﻿/,"");for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==","||c=="\t"){r.push(f);f=""}else if(c=="\n"||c=="\r"){if(c=="\r"&&t[i+1]=="\n")i++;r.push(f);f="";if(r.join(""))o.push(r);r=[]}else f+=c}if(f||r.length){r.push(f);o.push(r)}return o})(text);
+ if(P.length<2)throw"표를 읽지 못했어요";const H=P[0].map(s=>s.trim()),ni=H.findIndex(s=>/광고 이름|ad name/i.test(s));if(ni<0)throw"'광고 이름' 열이 없어요. 광고 관리자에서 '광고' 단위로 내보내 주세요";
+ const ci={};Object.keys(MCOL).forEach(k=>{ci[k]=H.findIndex(s=>MCOL[k].some(r=>r.test(s)))});
+ const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].ok),hit={};let used=0;
+ P.slice(1).forEach(r=>{const nm=r[ni]||"",k=L.find(k=>nm.toUpperCase().indexOf(hcode(k))>=0)||L.find(k=>nm.indexOf(UH[k].txt)>=0);if(!k)return;used++;const d=hit[k]=hit[k]||{};
+  Object.keys(ci).forEach(f=>{if(ci[f]<0)return;const v=parseFloat(String(r[ci[f]]||"").replace(/[^0-9.\-]/g,""));if(!isNaN(v))d[f]=(d[f]||0)+v})});
+ Object.keys(hit).forEach(k=>{PF[k]=Object.assign(PF[k]||{},Object.fromEntries(Object.entries(hit[k]).map(([a,b])=>[a,String(Math.round(b))])))});store.set("perf",PF);
+ return{rows:P.length-1,used,hooks:Object.keys(hit).length,miss:Object.keys(ci).filter(k=>ci[k]<0).map(k=>PFK.find(f=>f[0]==k)[1])}}
+function metaBox(){return'<div class="panel" style="margin-bottom:16px"><h3>메타 광고 관리자 연결</h3><ol class="note" style="margin:6px 0 10px;padding-left:18px;line-height:1.8">'+
+ '<li>광고를 만들 때 <b>광고 이름</b>에 아래 표의 훅 코드(예: H1A2B)를 넣어요</li><li>광고 관리자 → 광고 탭 → 보고서 내보내기(.csv)</li><li>아래에 파일을 올리면 코드가 같은 광고끼리 더해서 자동으로 채워요</li></ol>'+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="dark" style="padding:7px 15px;border-radius:980px;background:var(--blue);color:#fff;font-size:13px;font-weight:600;cursor:pointer">보고서 CSV 올리기<input type="file" id="mFile" accept=".csv,.txt" hidden></label>'+
+ '<a href="https://adsmanager.facebook.com/adsmanager/manage/ads" target="_blank" rel="noopener">광고 관리자 열기 ↗</a><span class="note" id="mMsg"></span></div></div>'}
+function drawPerf(){M=uModel();$("pSrc").textContent=M.title;const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].ok&&UH[k].txt);
+ if(!L.length){$("pL").innerHTML='<div class="panel"><p class="empty">확정한 훅이 없어요. 3단계에서 훅을 확정하고 광고를 올린 뒤 숫자를 적어요.</p><button type="button" data-tab="s3">3단계로</button></div>';return}
+ const R=L.map(k=>{const {id,pe,prod}=hkP(k),u=uOf(id)||{name:id},d=PF[k]||{};return{k,pe,u,v:UH[k],d,m:pMet(d)}}),has=R.filter(r=>r.m.hook!=null);
+ const best=f=>has.filter(r=>r.m[f]!=null).sort((a,b)=>b.m[f]-a.m[f])[0];const bh=best("hook"),br=best("roas");
+ $("pL").innerHTML=metaBox()+(has.length?'<div class="hero"><div class="hs"><b style="color:var(--blue)">첫 3초가 가장 잘 잡은 훅</b><div><span class="uq" style="margin:0;font-size:22px">“'+esc(bh.v.txt)+'”</span></div><div class="note">훅률 '+pc(bh.m.hook)+' · '+esc(bh.v.type||"유형 없음")+' · '+esc(bh.u.name)+'</div></div>'+
+  '<div class="hs"><b style="color:var(--wow)">돈을 가장 잘 번 훅</b><div><span class="uq" style="margin:0;font-size:22px">'+(br?"“"+esc(br.v.txt)+"”":"매출을 넣으면 보여요")+'</span></div><div class="note">'+(br?"ROAS "+x(br.m.roas)+" · CPA "+won(br.m.cpa):"")+'</div></div></div>':'')+
+ '<div class="panel"><h3>훅별 성과 <span class="note">광고 관리자 숫자를 그대로 적어요 · 기준선(가정): 훅률 '+PB.hook+'%, CTR '+PB.ctr+'%</span></h3><div style="overflow-x:auto"><table class="um pt5"><thead><tr><th>훅</th>'+PFK.map(f=>'<th>'+f[1]+'</th>').join("")+'<th>훅률</th><th>CTR</th><th>CPA</th><th>ROAS</th><th>다음 할 일</th></tr></thead><tbody>'+
+  R.map(r=>'<tr><td><b>“'+esc(r.v.txt)+'”</b><small>'+esc(r.pe+" · "+(r.v.type||"유형 없음"))+' · <button type="button" class="code" data-hc="'+hcode(r.k)+'" title="광고 이름에 넣을 코드 복사">'+hcode(r.k)+'</button></small></td>'+PFK.map(f=>'<td><input class="pin" inputmode="numeric" data-pk="'+esc(r.k)+'" data-pf="'+f[0]+'" value="'+esc(r.d[f[0]]?(+r.d[f[0]]).toLocaleString("ko-KR"):"")+'" placeholder="0" aria-label="'+f[1]+'"></td>').join("")+
+   '<td class="'+(r.m.hook!=null&&r.m.hook*100<PB.hook?"bad":r.m.hook!=null?"good":"")+'">'+pc(r.m.hook)+'</td><td class="'+(r.m.ctr!=null&&r.m.ctr*100<PB.ctr?"bad":r.m.ctr!=null?"good":"")+'">'+pc(r.m.ctr)+'</td><td>'+won(r.m.cpa)+'</td><td>'+x(r.m.roas)+'</td><td class="note">'+esc(pNext(r.m))+'</td></tr>').join("")+'</tbody></table></div>'+
+  (has.length?'<div style="margin-top:16px">'+R.filter(r=>r.m.hook!=null).map(r=>'<div class="hbar"><span>'+esc(r.v.txt)+'</span><i style="width:'+Math.min(100,r.m.hook/Math.max(...has.map(z=>z.m.hook))*100)+'%"></i><span class="note">'+pc(r.m.hook)+'</span></div>').join("")+'<p class="note">막대 = 첫 3초 훅률 (3초 조회 ÷ 노출)</p></div>':'')+
+  '<button type="button" id="pCsv" style="margin-top:12px">표 CSV로 받기</button></div>'}
+$("s5").addEventListener("input",e=>{const t=e.target;if(!t.dataset.pk)return;const end=t.value.length-t.selectionEnd,d=t.value.replace(/[^0-9]/g,"");t.value=d?(+d).toLocaleString("ko-KR"):"";const pos=Math.max(0,t.value.length-end);t.setSelectionRange(pos,pos)});
+$("s5").addEventListener("change",e=>{const t=e.target;if(!t.dataset.pk)return;(PF[t.dataset.pk]=PF[t.dataset.pk]||{})[t.dataset.pf]=t.value.replace(/[^0-9.]/g,"");store.set("perf",PF);drawPerf()});
+$("s5").addEventListener("change",e=>{if(e.target.id!="mFile"||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{let o;try{o=metaCsv(fr.result)}catch(x){$("mMsg").textContent=String(x);return}drawPerf();$("mMsg").textContent="광고 "+o.rows+"개 중 "+o.used+"개를 훅 "+o.hooks+"개에 넣었어요"+(o.miss.length?" · 없는 열: "+o.miss.join(", "):"")};fr.readAsText(e.target.files[0])});
+$("s5").addEventListener("click",e=>{const c=e.target.closest("[data-hc]");if(c){copy(c.dataset.hc,"코드를 복사했어요. 광고 이름에 붙여 넣으세요");return}if(e.target.id!="pCsv")return;const q=s=>{s=String(s==null?"":s);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const L=Object.keys(UH).filter(k=>k.indexOf(M.key+"§")==0&&UH[k].ok),rows=[["훅","퍼소나","훅 유형"].concat(PFK.map(f=>f[1]),["훅률","CTR","CPA","ROAS"])].concat(L.map(k=>{const d=PF[k]||{},m=pMet(d),q=hkP(k);return[UH[k].txt,q.pe,UH[k].type||""].concat(PFK.map(f=>d[f[0]]||""),[pc(m.hook),pc(m.ctr),won(m.cpa),x(m.roas)])}));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="훅성과_"+M.title+".csv";a.click()});
+$("s4").addEventListener("click",e=>{const b=e.target.closest("[data-vcp]");if(b)copy($(b.dataset.vcp).value,"프롬프트를 복사했어요")});
+/* ===== 단계 탭 ===== */
+const TABS={s1:"persona",s2:"competitors",s3:"usp",s4:"video",s5:"result"};
+const drw=$("drw"),scrim=$("scrim");function dSet(o){drw.classList.toggle("on",o);scrim.classList.toggle("on",o);if(o){scrim.hidden=false;drw.inert=false;const m=uModel();$("dSrc").textContent=m.title;drw.querySelector("[aria-current]")?.focus()}else{drw.inert=true;setTimeout(()=>{if(!drw.classList.contains("on"))scrim.hidden=true},300)}$("dOpen").setAttribute("aria-expanded",o)}
+$("dOpen").onclick=()=>dSet(true);$("dClose").onclick=()=>{dSet(false);$("dOpen").focus()};scrim.onclick=()=>dSet(false);addEventListener("keydown",e=>{if(e.key=="Escape"&&drw.classList.contains("on")){dSet(false);$("dOpen").focus()}});
+drw.addEventListener("click",e=>{if(e.target.closest("[data-tab]"))dSet(false)});
+/* 마우스가 오른쪽 끝 → 다음 단계, 왼쪽 끝 → 이전 단계. 반대로 하려면 EDGE_NEXT="l" */
+const EDGE_NEXT="r",STEPS=["s1","s2","s3","s4","s5"],SN={s1:"퍼소나",s2:"경쟁사",s3:"USP",s4:"AI 영상",s5:"성과"};let CUR="s1";
+function edgeSet(){const i=STEPS.indexOf(CUR),nx=STEPS[i+1],pv=STEPS[i-1],N=EDGE_NEXT=="l"?$("edgeL"):$("edgeR"),P=EDGE_NEXT=="l"?$("edgeR"):$("edgeL");
+ N.dataset.step=nx||"";N.innerHTML=nx?'<small>다음</small><b>'+(EDGE_NEXT=="l"?"←":"→")+'</b>'+(STEPS.indexOf(nx)+1)+" "+SN[nx]:"";P.dataset.step=pv||"";P.innerHTML=pv?'<small>이전</small><b>'+(EDGE_NEXT=="l"?"→":"←")+'</b>'+(STEPS.indexOf(pv)+1)+" "+SN[pv]:""}
+addEventListener("mousemove",e=>{const w=innerWidth,open=drw.classList.contains("on");$("edgeL").classList.toggle("on",!open&&!!$("edgeL").dataset.step&&e.clientX<90);$("edgeR").classList.toggle("on",!open&&!!$("edgeR").dataset.step&&e.clientX>w-90)});
+document.addEventListener("mouseleave",()=>{$("edgeL").classList.remove("on");$("edgeR").classList.remove("on")});
+["edgeL","edgeR"].forEach(id=>$(id).onclick=()=>{const g=$(id).dataset.step;if(g){$(id).classList.remove("on");showTab(g)}});
+function showTab(id){CUR=id;const sb=document.querySelector('nav [data-tab="'+id+'"]');if(sb&&$("curStep"))$("curStep").textContent=sb.querySelector(".dn").textContent+" "+sb.querySelector("b").textContent;Object.keys(TABS).forEach(k=>{$(k).hidden=k!=id;const b=document.querySelector('nav [data-tab="'+k+'"]');if(b){if(k==id)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current")}});
+ if(location.hash!="#"+TABS[id])history.replaceState(null,"","#"+TABS[id]);if(id=="s2")drawComp();if(id=="s3")drawUsp();if(id=="s4")drawVideo();if(id=="s5")drawPerf();edgeSet();scrollTo(0,0)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(t){e.preventDefault();showTab(t.dataset.tab)}});
+addEventListener("hashchange",()=>{const id=Object.keys(TABS).find(k=>"#"+TABS[k]==location.hash);if(id)showTab(id)});
+
+draw();showTab(Object.keys(TABS).find(k=>"#"+TABS[k]==location.hash)||"s1");
+</script></body></html>
