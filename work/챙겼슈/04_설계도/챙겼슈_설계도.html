@@ -214,6 +214,37 @@ footer{padding:30px 0 50px;font-size:13.5px;color:var(--mute)}
   <div class="w">
     <h2>AI 챗봇 흐름</h2>
     <p class="sub">정해진 답을 고르는 방식이 아니에요. Claude가 질문을 읽고 필요한 도구를 스스로 골라 확인한 뒤 답을 써요. Claude를 따로 학습시키지 않고, 업무 지침 문서 5개와 도구 9개를 주는 방식이에요.</p>
+    <h3>에이전트 고리: 스스로 판단하고, 도구를 쓰고, 다시 판단해요</h3>
+    <figure>
+      <div class="scroll"><svg id="g-agent" role="img" aria-label="Claude가 질문을 보고 필요한 것을 판단하고, 도구를 골라 실행하고, 결과가 충분한지 확인해 부족하면 다시 판단하는 에이전트 고리"></svg></div>
+      <figcaption>답이 미리 정해져 있지 않아요. Claude가 결과를 보고 "아직 부족하다"고 판단하면 다른 도구를 더 써요. 계산은 서버와 데이터베이스가 하고, Claude는 판단과 설명만 해요.</figcaption>
+    </figure>
+    <div class="cols">
+      <div>
+        <h3 style="margin-top:0">예: "중앙 칼국수에서 2만 원 쓰면 캐시백은?"</h3>
+        <ol class="calc">
+          <li><span><b>판단</b> · 이 가게가 가맹점인지, 어떤 요율인지 알아야 한다</span></li>
+          <li><span><b>도구</b> · 가맹점 이름 검색 → 착한가격업소 확인</span></li>
+          <li><span><b>다시 판단</b> · 금액 계산이 아직 필요하다</span></li>
+          <li><span><b>도구</b> · 캐시백 계산 → 20,000원 × 15%</span></li>
+          <li class="last"><span><b>답</b> · "착한가격업소라 예상 3,000원" + 이어질 질문</span></li>
+        </ol>
+        <p class="note">답은 12월 16일 실제 챗봇 서버 시험 결과 그대로예요. 도구를 쓴 순서는 이해를 돕기 위한 예시예요(가정).</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">정해진 답 챗봇과 다른 점</h3>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>구분</th><th>정해진 답 챗봇 (비교용)</th><th>챙겼슈? AI 비서</th></tr></thead>
+          <tbody>
+            <tr><td>답 정하기</td><td>질문 유형별로 미리 써 둔 답</td><td>Claude가 질문을 읽고 필요한 도구를 스스로 고름</td></tr>
+            <tr><td>정보가 더 필요할 때</td><td>다음 단계로 못 감</td><td>도구를 여러 번 이어서 씀</td></tr>
+            <tr><td>숫자</td><td>고정 문구</td><td>도구가 계산한 값만 말함</td></tr>
+            <tr><td>다음 질문</td><td>고정 버튼</td><td>대화를 보고 최대 3개 새로 만듦</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
     <h3>질문 하나가 처리되는 과정</h3>
     <figure>
       <div class="scroll"><svg id="g-seq" role="img" aria-label="사용자 질문이 앱 화면, 챗봇 서버, Claude, 데이터베이스를 오가며 답이 되는 순서"></svg></div>
@@ -515,6 +546,20 @@ mk(i,'95,150 95,14 515,14 515,150','AI 비서 버튼',300,10)+
 mk(i,'590,182 640,182','',0,0)+mk(i,'810,182 860,182','',0,0)+
 mk(i,'1030,182 1075,182','',0,0)+
 mk(i,'915,214 915,270','',0,0)+mk(i,'975,270 975,214','다시 질문',985,246,'','start'))}
+
+/* 3a agent loop */
+{const i='g-agent';svg(i,1240,320,
+box(20,120,140,64,'ex','사용자 질문',['예: 2만 원 쓰면?'])+
+box(200,120,190,64,'ai','① 판단',['무엇을 알아야 하나?'])+
+box(430,120,190,64,'ai','② 도구 고르기',['9개 중 필요한 것'])+
+box(660,120,190,64,'be','③ 실행',['서버 · DB 함수 · 카카오'])+
+dia(975,152,95,58,'ai','④ 충분한가?',['결과 확인'])+
+box(1100,120,130,64,'ai','⑤ 답 쓰기',['+ 이어질 질문'])+
+mk(i,'160,152 200,152','',0,0)+mk(i,'390,152 430,152','',0,0)+mk(i,'620,152 660,152','도구 요청',640,212)+mk(i,'850,152 880,152','결과',865,212)+
+mk(i,'1070,152 1100,152','예',1085,144)+
+`<polyline points="975,210 975,270 295,270 295,184" class="e hot" marker-end="${A(i)}"/>`+lab(635,262,'아니요: 부족하면 다시 판단 (필요한 만큼 반복)')+
+`<text x="295" y="60" class="ll" text-anchor="middle">Claude가 하는 일</text><text x="755" y="60" class="s" style="font-weight:700">계산은 서버가</text>`+
+`<rect x="190" y="72" width="440" height="124" rx="14" class="loop"/><rect x="890" y="72" width="345" height="124" rx="14" class="loop"/>`)}
 
 /* 3 sequence */
 {const i='g-seq';const L=[[90,'사용자','ex'],[330,'앱 화면','fe'],[590,'챗봇 서버 assistant','be'],[850,'Claude','ai'],[1120,'데이터베이스','db']];
