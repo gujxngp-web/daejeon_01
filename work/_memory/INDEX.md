@@ -21,6 +21,7 @@
 
 - 화면(HTML) 디자인은 저장소 안 `.claude/skills/frontend-design` 스킬을 따른다 (2026-12-03 설치)
 - 움직임·제스처·애플 느낌 화면은 `.claude/skills/apple-design` 스킬도 함께 본다 (2026-12-03 설치, 원본: emilkowalski/skills)
+- 한글 AI 티 제거는 `humanize-korean@im-not-ai` 플러그인 (2026-12-21 설치, 프로젝트 범위 → `.claude/settings.json` 에 기록돼 클라우드에서도 켜짐, 원본: epoko77-ai/im-not-ai)
 - 설치한 스킬 파일(설치 기록 `skills-lock.json` 포함)은 바로가기 말고 실제 파일로 `.claude/skills/` 안에 둔다 (2026-12-03 요청)
 - [결과 JSON은 파일로만](json-output-to-file.md) — 채팅에 JSON을 붙이지 않고 폴더에 저장 → embed_results.py 로 MVP_개선.html 에 자동 반영
 - [커밋 메시지는 들어 있는 작업물만](commit-message.md) — 과정(옮김·없앰·개선) 말고 무엇이 들어 있는지
